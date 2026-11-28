@@ -17,3 +17,7 @@ export type AuthentificationResponseDto = {
   token: string;
   user: IUser;
 };
+
+export type RequestCodeData = {
+  email: string;
+};
