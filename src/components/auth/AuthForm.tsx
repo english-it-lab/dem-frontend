@@ -7,7 +7,7 @@ import { useAppDispatch } from "@/hooks/redux_hooks";
 import {
   authService,
   getAuthErrorMessage,
-  requestCodeService
+  requestCodeService,
 } from "@/services/authorizationService";
 import { userSlice } from "@/slices/userSlice";
 import styles from "@/styles/AuthForm.module.scss";
@@ -56,9 +56,7 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
         email: getValues("email").trim(),
       });
 
-      setCodeRequestMessage(
-        "Код авторизации отправлен на вашу почту.",
-      );
+      setCodeRequestMessage("Код авторизации отправлен на вашу почту.");
     } catch (error) {
       setCodeRequestError(getAuthErrorMessage(error));
     } finally {
@@ -126,23 +124,16 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
           disabled={isRequestingCode || isSubmitting}
           onClick={handleRequestCode}
         >
-          {isRequestingCode
-            ? "Отправляем код..."
-            : "Получить код"}
+          {isRequestingCode ? "Отправляем код..." : "Получить код"}
         </Button>
 
         {codeRequestError && (
-          <span
-            role="alert"
-            className={styles.authErrorMessage}
-          >
+          <span role="alert" className={styles.authErrorMessage}>
             {codeRequestError}
           </span>
         )}
 
-        {codeRequestMessage && (
-          <p role="status">{codeRequestMessage}</p>
-        )}
+        {codeRequestMessage && <p role="status">{codeRequestMessage}</p>}
 
         <div>
           <p>Пароль</p>

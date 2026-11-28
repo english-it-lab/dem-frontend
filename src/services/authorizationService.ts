@@ -5,7 +5,7 @@ import type {
   AuthentificationResponseDto,
   authData,
   registerData,
-  RequestCodeData
+  RequestCodeData,
 } from "@/types/authorizationTypes";
 
 import type { AxiosResponse } from "axios";
