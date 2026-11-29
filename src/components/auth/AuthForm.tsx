@@ -7,6 +7,7 @@ import { useAppDispatch } from "@/hooks/redux_hooks";
 import {
   authService,
   getAuthErrorMessage,
+  requestCodeService,
 } from "@/services/authorizationService";
 import { userSlice } from "@/slices/userSlice";
 import styles from "@/styles/AuthForm.module.scss";
@@ -20,16 +21,47 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
   const {
     register,
     handleSubmit,
+    getValues,
+    trigger,
     formState: { errors },
   } = useForm<authData>();
   const [submitError, setSubmitError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isRequestingCode, setIsRequestingCode] = useState(false);
+
+  const [codeRequestMessage, setCodeRequestMessage] = useState("");
+
+  const [codeRequestError, setCodeRequestError] = useState("");
 
   const { setUser, setIsLogin } = userSlice.actions;
   const dispatch = useAppDispatch();
 
   const changeMode = () => {
     setMode(true);
+  };
+
+  const handleRequestCode = async () => {
+    if (isRequestingCode) return;
+
+    setCodeRequestError("");
+    setCodeRequestMessage("");
+    setIsRequestingCode(true);
+
+    try {
+      const isEmailValid = await trigger("email");
+
+      if (!isEmailValid) return;
+
+      await requestCodeService({
+        email: getValues("email").trim(),
+      });
+
+      setCodeRequestMessage("Код авторизации отправлен на вашу почту.");
+    } catch (error) {
+      setCodeRequestError(getAuthErrorMessage(error));
+    } finally {
+      setIsRequestingCode(false);
+    }
   };
 
   const handleSubmitEvent = async (data: authData) => {
@@ -77,9 +109,31 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
                 value: true,
                 message: "Введите адрес электронной почты",
               },
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Введите корректный email",
+              },
             })}
           />
         </div>
+
+        <Button
+          type="button"
+          variant="contained"
+          color="success"
+          disabled={isRequestingCode || isSubmitting}
+          onClick={handleRequestCode}
+        >
+          {isRequestingCode ? "Отправляем код..." : "Получить код"}
+        </Button>
+
+        {codeRequestError && (
+          <span role="alert" className={styles.authErrorMessage}>
+            {codeRequestError}
+          </span>
+        )}
+
+        {codeRequestMessage && <p role="status">{codeRequestMessage}</p>}
 
         <div>
           <p>Пароль</p>

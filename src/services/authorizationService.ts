@@ -5,6 +5,7 @@ import type {
   AuthentificationResponseDto,
   authData,
   registerData,
+  RequestCodeData,
 } from "@/types/authorizationTypes";
 
 import type { AxiosResponse } from "axios";
@@ -42,6 +43,12 @@ export const registerService = async (
       "Content-Type": "application/json",
     },
   });
+};
+
+export const requestCodeService = async (
+  data: RequestCodeData,
+): Promise<void> => {
+  await instance.post<void>("/auth/request-code", data);
 };
 
 export const authService = async (
