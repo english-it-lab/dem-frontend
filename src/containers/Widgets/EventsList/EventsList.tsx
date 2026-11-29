@@ -1,7 +1,8 @@
 import { type ChangeEvent, useState } from "react";
 import { Grid, Pagination } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { generatePath, useNavigate } from "react-router-dom";
 
+import PATHS from "@/constants/paths";
 import EventCard from "@/containers/Widgets/EventCard/EventCard.tsx";
 import type { IEvent } from "@/interfaces/eventInterface.ts";
 
@@ -17,7 +18,7 @@ const EventsList = ({ events }: EventsListProps) => {
   const itemsPerPage = 6;
 
   const handleCardClick = (eventId: string) => {
-    navigate(`/event/${eventId}`);
+    navigate(generatePath(PATHS.EVENT, { eventId }));
   };
 
   const pageCount = Math.ceil(events.length / itemsPerPage);
