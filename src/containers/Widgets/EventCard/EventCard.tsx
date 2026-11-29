@@ -1,18 +1,27 @@
+import { useId } from "react";
 import { Card, CardContent, Typography, Chip, Box } from "@mui/material";
+import { generatePath, Link } from "react-router-dom";
 
 import { eventTypeMap } from "@/constants/events.ts";
+import PATHS from "@/constants/paths";
 import type { IEvent } from "@/interfaces/eventInterface";
 
 import styles from "./EventCard.module.scss";
 
 type EventCardProps = {
   event: IEvent;
-  onClick: (eventId: string) => void;
 };
 
-const EventCard = ({ event, onClick }: EventCardProps) => {
+const EventCard = ({ event }: EventCardProps) => {
+  const titleId = useId();
+
   return (
-    <Card className={styles.eventCard} onClick={() => onClick(event.id)}>
+    <Card
+      component={Link}
+      to={generatePath(PATHS.EVENT, { eventId: event.id })}
+      aria-labelledby={titleId}
+      className={styles.eventCard}
+    >
       <CardContent className={styles.cardContent}>
         <Box>
           <Box
@@ -23,7 +32,7 @@ const EventCard = ({ event, onClick }: EventCardProps) => {
               mb: 1,
             }}
           >
-            <Typography variant="h6" component="h3" sx={{ pr: 1 }}>
+            <Typography id={titleId} variant="h6" component="h3" sx={{ pr: 1 }}>
               {event.name}
             </Typography>
             <Chip

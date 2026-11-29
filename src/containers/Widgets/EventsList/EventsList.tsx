@@ -1,6 +1,6 @@
-import { type ChangeEvent, useState } from "react";
+import { useState } from "react";
+import type { ChangeEvent } from "react";
 import { Grid, Pagination } from "@mui/material";
-import { useNavigate } from "react-router-dom";
 
 import EventCard from "@/containers/Widgets/EventCard/EventCard.tsx";
 import type { IEvent } from "@/interfaces/eventInterface.ts";
@@ -12,13 +12,8 @@ type EventsListProps = {
 };
 
 const EventsList = ({ events }: EventsListProps) => {
-  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const itemsPerPage = 6;
-
-  const handleCardClick = (eventId: string) => {
-    navigate(`/event/${eventId}`);
-  };
 
   const pageCount = Math.ceil(events.length / itemsPerPage);
   const eventsOnPage = events.slice(
@@ -35,7 +30,7 @@ const EventsList = ({ events }: EventsListProps) => {
       <Grid container spacing={3}>
         {eventsOnPage.map((event) => (
           <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4 }} key={event.id}>
-            <EventCard event={event} onClick={handleCardClick} />
+            <EventCard event={event} />
           </Grid>
         ))}
       </Grid>
