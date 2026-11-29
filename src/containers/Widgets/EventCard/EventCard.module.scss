@@ -106,10 +106,6 @@
   font-weight: 600;
 }
 
-.skeletonCard {
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .eventCard:global(.MuiCard-root) {
     transition: none;
