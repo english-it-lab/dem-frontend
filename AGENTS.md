@@ -103,8 +103,9 @@ components / pages  ->  slices (thunks)  ->  services  ->  api/axios.api.ts
   email + password, `/auth/logout`, `/auth/refresh_tokens` and `/users/`. The backend is
   passwordless (`/auth/request-code` → `/auth/login` with a code) and has `/people`, not `/users`.
   Logging in against the real API does not work yet.
-- Event pages (`src/containers/pages/Events/*`) render `src/constants/mockData.ts`; there is no event
-  service or slice.
+- The event list (`src/containers/pages/Events/EventsPage.tsx`) renders `src/constants/mockData.ts`; there
+  is no event-list service or slice yet. The single event page reads `GET /events/{id}/program/json` via
+  `eventProgramService` / `eventProgramSlice` and still supports the old mock IDs.
 - `src/services/eventApplicationService.ts` is a stub: the backend has no applications endpoint.
 - No tests of any kind.
 
