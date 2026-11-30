@@ -9,6 +9,7 @@ const PATHS = {
   ADMIN_UNIVERSITIES: "/admin/universities",
   ADMIN_USERS: "/admin/users",
   EVENTS: "/events",
+  REGISTRATIONS: "/registrations",
   POLICY: "/policy",
   TERMS: "/terms",
   EVENT: "/event/:eventId",
