@@ -49,17 +49,6 @@
   }
 }
 
-.authChangeModeButton {
-  color: #6a11cb;
-  text-decoration: none;
-  font-weight: 500;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .authFormFields {
   width: 100%;
   margin-right: 28px;
@@ -121,13 +110,4 @@
   animation: authErrorMessageAppear 1s;
   color: rgb(240, 77, 77);
   font-size: 14px;
-}
-
-.passwordForgetButton {
-  color: #6a5acd;
-  text-decoration: underline;
-}
-
-.dividerLine {
-  margin-top: 7px;
 }
