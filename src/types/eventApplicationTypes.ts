@@ -11,19 +11,16 @@ export interface EventApplicationData {
   hasTranslatorEducation?: boolean;
 }
 
-export interface IEventApplication {
+export type EventParticipationType = "application" | "participant";
+
+export interface IEventParticipation {
   id: number;
-  eventId: number;
+  type: EventParticipationType;
+  eventId: number | null;
   eventName: string | null;
-  fullName: string;
-  email: string;
-  faculty: string | null;
-  course: string | null;
-  teacher: string | null;
+  presentationTopic: string | null;
   presentationSection: string | null;
-  presentationTopic: string;
   englishLevel: string | null;
   needsTranslator: boolean;
-  hasTranslatorEducation: boolean;
   createdAt: string | null;
 }

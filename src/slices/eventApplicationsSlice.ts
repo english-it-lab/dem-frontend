@@ -2,10 +2,10 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
 import { getMyEventApplications } from "@/services/eventApplicationService";
-import type { IEventApplication } from "@/types/eventApplicationTypes";
+import type { IEventParticipation } from "@/types/eventApplicationTypes";
 
 type EventApplicationsState = {
-  items: IEventApplication[];
+  items: IEventParticipation[];
   isLoading: boolean;
   error: string | null;
 };
@@ -27,7 +27,7 @@ const getErrorMessage = (error: unknown) => {
 };
 
 export const fetchMyEventApplications = createAsyncThunk<
-  IEventApplication[],
+  IEventParticipation[],
   void,
   { rejectValue: string }
 >("eventApplications/fetchMine", async (_, { rejectWithValue }) => {

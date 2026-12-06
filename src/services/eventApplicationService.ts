@@ -3,7 +3,8 @@ import axios from "axios";
 import instance from "@/api/axios.api";
 import type {
   EventApplicationData,
-  IEventApplication,
+  EventParticipationType,
+  IEventParticipation,
 } from "@/types/eventApplicationTypes";
 
 // TODO: бэкенд-ручка для подачи заявок на мероприятие ещё не реализована.
@@ -36,48 +37,38 @@ export const getEventApplicationErrorMessage = (error: unknown): string => {
   return "Сервер недоступен. Попробуйте отправить заявку позже.";
 };
 
-type EventApplicationApiResponse = {
+type EventParticipationApiResponse = {
   id: number;
-  event_id: number;
+  type: EventParticipationType;
+  event_id: number | null;
   event_name: string | null;
-  full_name: string;
-  email: string;
-  faculty: string | null;
-  course: string | null;
-  teacher: string | null;
+  presentation_topic: string | null;
   presentation_section: string | null;
-  presentation_topic: string;
   english_level: string | null;
   needs_translator: boolean;
-  has_translator_education: boolean;
   created_at: string | null;
 };
 
-const mapEventApplicationFromApi = (
-  data: EventApplicationApiResponse,
-): IEventApplication => ({
+const mapEventParticipationFromApi = (
+  data: EventParticipationApiResponse,
+): IEventParticipation => ({
   id: data.id,
+  type: data.type,
   eventId: data.event_id,
   eventName: data.event_name,
-  fullName: data.full_name,
-  email: data.email,
-  faculty: data.faculty,
-  course: data.course,
-  teacher: data.teacher,
-  presentationSection: data.presentation_section,
   presentationTopic: data.presentation_topic,
+  presentationSection: data.presentation_section,
   englishLevel: data.english_level,
   needsTranslator: data.needs_translator,
-  hasTranslatorEducation: data.has_translator_education,
   createdAt: data.created_at,
 });
 
 export const getMyEventApplications = async (): Promise<
-  IEventApplication[]
+  IEventParticipation[]
 > => {
-  const response = await instance.get<EventApplicationApiResponse[]>(
-    "/events/applications/mine",
+  const response = await instance.post<EventParticipationApiResponse[]>(
+    "/person/applications",
   );
 
-  return response.data.map(mapEventApplicationFromApi);
+  return response.data.map(mapEventParticipationFromApi);
 };
