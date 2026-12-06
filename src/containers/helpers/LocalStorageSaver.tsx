@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { authEnabled } from "@/config/app-config";
 import { useAppDispatch } from "@/hooks/redux_hooks";
-import { checkAuth } from "@/services/authorizationService";
+import { getCurrentPerson } from "@/services/authorizationService";
 import { userSlice } from "@/slices/userSlice";
 
 const LocalStorageSaver = () => {
@@ -34,11 +34,10 @@ const LocalStorageSaver = () => {
       return;
     }
 
-    checkAuth()
-      .then((result) => {
-        dispatch(setUser(result.data.user));
+    getCurrentPerson()
+      .then((user) => {
+        dispatch(setUser(user));
         dispatch(setIsLogin(true));
-        localStorage.setItem("token", result.data.token);
       })
       .catch((err) => {
         console.error(err);

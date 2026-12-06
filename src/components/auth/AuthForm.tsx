@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
 import { Button } from "@mui/material";
 import { useForm } from "react-hook-form";
 
@@ -7,17 +6,14 @@ import { useAppDispatch } from "@/hooks/redux_hooks";
 import {
   authService,
   getAuthErrorMessage,
+  getCurrentPerson,
   requestCodeService,
 } from "@/services/authorizationService";
 import { userSlice } from "@/slices/userSlice";
 import styles from "@/styles/AuthForm.module.scss";
 import type { authData } from "@/types/authorizationTypes";
 
-type AuthFormProps = {
-  setMode: Dispatch<SetStateAction<boolean>>;
-};
-
-const AuthForm = ({ setMode }: AuthFormProps) => {
+const AuthForm = () => {
   const {
     register,
     handleSubmit,
@@ -28,17 +24,11 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
   const [submitError, setSubmitError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isRequestingCode, setIsRequestingCode] = useState(false);
-
   const [codeRequestMessage, setCodeRequestMessage] = useState("");
-
   const [codeRequestError, setCodeRequestError] = useState("");
 
   const { setUser, setIsLogin } = userSlice.actions;
   const dispatch = useAppDispatch();
-
-  const changeMode = () => {
-    setMode(true);
-  };
 
   const handleRequestCode = async () => {
     if (isRequestingCode) return;
@@ -56,7 +46,7 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
         email: getValues("email").trim(),
       });
 
-      setCodeRequestMessage("Код авторизации отправлен на вашу почту.");
+      setCodeRequestMessage("Код отправлен на указанную почту.");
     } catch (error) {
       setCodeRequestError(getAuthErrorMessage(error));
     } finally {
@@ -68,20 +58,25 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
     setSubmitError("");
     setIsSubmitting(true);
 
-    await authService(data)
-      .then((result) => {
-        dispatch(setUser(result.data.user));
-        dispatch(setIsLogin(true));
-        localStorage.setItem("token", result.data.token);
-      })
-      .catch((err) => {
-        console.error(err);
-        localStorage.removeItem("token");
-        setSubmitError(getAuthErrorMessage(err));
-      })
-      .finally(() => {
-        setIsSubmitting(false);
+    try {
+      const { access_token } = await authService({
+        email: data.email.trim(),
+        code: data.code.trim(),
       });
+
+      localStorage.setItem("token", access_token);
+
+      const user = await getCurrentPerson();
+
+      dispatch(setUser(user));
+      dispatch(setIsLogin(true));
+    } catch (error) {
+      console.error(error);
+      localStorage.removeItem("token");
+      setSubmitError(getAuthErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -89,8 +84,8 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
       className={styles.authContainer}
       onSubmit={handleSubmit(handleSubmitEvent)}
     >
-      <h1>Войти в аккаунт</h1>
-      <p>Заполните форму ниже, чтобы авторизоваться</p>
+      <h1>Вход в аккаунт</h1>
+      <p>Введите почту, получите код и используйте его для входа</p>
 
       <div className={styles.authFormFields}>
         <div>
@@ -136,20 +131,26 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
         {codeRequestMessage && <p role="status">{codeRequestMessage}</p>}
 
         <div>
-          <p>Пароль</p>
-          {errors.password && (
+          <p>Код из письма</p>
+          {errors.code && (
             <span className={styles.authErrorMessage}>
-              {errors.password.message as string}
+              {errors.code.message as string}
             </span>
           )}
           <input
-            id="password"
-            type="password"
-            placeholder="Пароль"
-            {...register("password", {
+            id="code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="123456"
+            {...register("code", {
               required: {
                 value: true,
-                message: "Введите пароль",
+                message: "Введите код из письма",
+              },
+              pattern: {
+                value: /^\d{6}$/,
+                message: "Код состоит из 6 цифр",
               },
             })}
           />
@@ -167,19 +168,8 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
           color="success"
           className={styles.authButton}
         >
-          {isSubmitting ? "Входим..." : "Авторизоваться"}
+          {isSubmitting ? "Входим..." : "Войти"}
         </Button>
-      </div>
-
-      <div className={styles.dividerLine}>
-        <span className={styles.passwordForgetButton}>Забыли пароль?</span>
-      </div>
-
-      <div className={styles.dividerLine}>
-        <span>Нет аккаунта? </span>
-        <span className={styles.authChangeModeButton} onClick={changeMode}>
-          Зарегистрироваться
-        </span>
       </div>
     </form>
   );

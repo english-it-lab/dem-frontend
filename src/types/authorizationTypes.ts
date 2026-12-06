@@ -1,21 +1,24 @@
-import type { IUser } from "@/interfaces/userInterface";
-
-export type registerData = {
-  firstname: string;
-  lastname: string;
-  email: string;
-  phone: string;
-  password: string;
-};
-
 export type authData = {
   email: string;
-  password: string;
+  code: string;
 };
 
-export type AuthentificationResponseDto = {
-  token: string;
-  user: IUser;
+export type LoginResponse = {
+  access_token: string;
+  token_type: string;
+};
+
+export type PersonDto = {
+  id: number;
+  first_name: string | null;
+  last_name: string | null;
+  middle_name: string | null;
+  email: string | null;
+  title: string | null;
+  degree: string | null;
+  position: string | null;
+  workplace: string | null;
+  tg_name: string | null;
 };
 
 export type RequestCodeData = {

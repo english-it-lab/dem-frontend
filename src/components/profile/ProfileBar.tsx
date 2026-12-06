@@ -7,7 +7,6 @@ import { Button, IconButton } from "@mui/material";
 import RoleChoiceModal from "@/components/RoleChoiceModal";
 import { useAppSelector, useAppDispatch } from "@/hooks/redux_hooks";
 import type { IUser } from "@/interfaces/userInterface";
-import { logout } from "@/services/authorizationService";
 import { userSlice } from "@/slices/userSlice";
 import styles from "@/styles/ProfileBar.module.scss";
 
@@ -57,13 +56,9 @@ const ProfileBar = () => {
     setUser1({ ...user, email: (event.target as HTMLInputElement).value });
   };
 
-  const handleLogout = async () => {
-    await logout()
-      .then(() => {
-        localStorage.removeItem("token");
-        dispatch(clearSession());
-      })
-      .catch((err) => console.error(err));
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    dispatch(clearSession());
   };
 
   return (
