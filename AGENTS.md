@@ -97,14 +97,21 @@ components / pages  ->  slices (thunks)  ->  services  ->  api/axios.api.ts
 - `tsc -b` is strict; unused vars warn unless prefixed with `_`.
 - Commits: Conventional Commits in English (`feat:`, `fix:`, `docs:`, `build:`, `ci:`, …).
 
-## Known gaps (as of 2026-10)
+## Known gaps (as of 2026-12)
 
+- **Admin users screen still targets `/users/`.** Authentication now follows the passwordless
+  backend contract (`/auth/request-code` → `/auth/login` with a code, session checked via
+  `/person/me`), but `src/services/userService.ts` and the admin users screen still call `/users/`,
+  while the backend exposes `/people`.
+- Event pages (`src/containers/pages/Events/*`) render `src/constants/mockData.ts`; there is no event
+  service or slice.
 - **Auth contract does not match the backend.** The UI calls `/auth/register`, `/auth/login` with
   email + password, `/auth/logout`, `/auth/refresh_tokens` and `/users/`. The backend is
   passwordless (`/auth/request-code` → `/auth/login` with a code) and has `/people`, not `/users`.
   Logging in against the real API does not work yet.
-- Event pages (`src/containers/pages/Events/*`) render `src/constants/mockData.ts`; there is no event
-  service or slice.
+- The event list (`src/containers/pages/Events/EventsPage.tsx`) renders `src/constants/mockData.ts`; there
+  is no event-list service or slice yet. The single event page reads `GET /events/{id}/program/json` via
+  `eventProgramService` / `eventProgramSlice` and still supports the old mock IDs.
 - `src/services/eventApplicationService.ts` is a stub: the backend has no applications endpoint.
 - No tests of any kind.
 
