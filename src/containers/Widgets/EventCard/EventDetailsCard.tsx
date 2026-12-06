@@ -54,17 +54,21 @@ const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
             {event.description}
           </Typography>
         </Box>
-        <Divider className={styles.divider} />
-        <Box className={styles.section}>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Секции и направления
-          </Typography>
-          <Box className={styles.chipsContainer}>
-            {event.sections.map((section) => (
-              <Chip key={section} label={section} color="default" />
-            ))}
-          </Box>
-        </Box>
+        {event.sections.length > 0 ? (
+          <>
+            <Divider className={styles.divider} />
+            <Box className={styles.section}>
+              <Typography variant="h6" component="h2" gutterBottom>
+                Секции и направления
+              </Typography>
+              <Box className={styles.chipsContainer}>
+                {event.sections.map((section) => (
+                  <Chip key={section} label={section} color="default" />
+                ))}
+              </Box>
+            </Box>
+          </>
+        ) : null}
         <Divider className={styles.divider} />
         <Box className={styles.section}>
           <Typography variant="h6" component="h2" gutterBottom>
