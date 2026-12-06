@@ -2,15 +2,20 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
 import { getMyEventApplications } from "@/services/eventApplicationService";
+import { userSlice } from "@/slices/userSlice";
 import type { IEventParticipation } from "@/types/eventApplicationTypes";
 
 type EventApplicationsState = {
+  userId: string | null;
+  activeRequestId: string | null;
   items: IEventParticipation[];
   isLoading: boolean;
   error: string | null;
 };
 
 const initialState: EventApplicationsState = {
+  userId: null,
+  activeRequestId: null,
   items: [],
   isLoading: false,
   error: null,
@@ -48,15 +53,30 @@ export const eventApplicationsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMyEventApplications.pending, (state) => {
+      .addCase(userSlice.actions.setUser, (state, { payload }) => {
+        if (state.userId !== payload.id) {
+          return { ...initialState, userId: payload.id };
+        }
+      })
+      .addCase(userSlice.actions.clearSession, () => initialState)
+      .addCase(fetchMyEventApplications.pending, (state, action) => {
+        if (state.userId === null) return;
+
+        state.activeRequestId = action.meta.requestId;
         state.isLoading = true;
         state.error = null;
       })
       .addCase(fetchMyEventApplications.fulfilled, (state, action) => {
+        if (state.activeRequestId !== action.meta.requestId) return;
+
+        state.activeRequestId = null;
         state.isLoading = false;
         state.items = action.payload;
       })
       .addCase(fetchMyEventApplications.rejected, (state, action) => {
+        if (state.activeRequestId !== action.meta.requestId) return;
+
+        state.activeRequestId = null;
         state.isLoading = false;
         state.error =
           action.payload ??

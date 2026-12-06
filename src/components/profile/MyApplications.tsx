@@ -31,13 +31,15 @@ const TYPE_LABELS: Record<IEventParticipation["type"], string> = {
 
 const MyApplications = () => {
   const dispatch = useAppDispatch();
-  const { items, isLoading, error } = useAppSelector(
+  const { userId, items, isLoading, error } = useAppSelector(
     (state) => state.eventApplicationsReducer,
   );
 
   useEffect(() => {
+    if (userId === null) return;
+
     void dispatch(fetchMyEventApplications());
-  }, [dispatch]);
+  }, [dispatch, userId]);
 
   return (
     <Box className={styles.container}>
