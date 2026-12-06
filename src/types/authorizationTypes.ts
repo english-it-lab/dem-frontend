@@ -14,7 +14,7 @@ export type authData = {
 };
 
 export type AuthentificationResponseDto = {
-  token: string;
+  access_token: string;
   user: IUser;
 };
 

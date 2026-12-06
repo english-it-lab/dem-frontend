@@ -72,7 +72,7 @@ const AuthForm = ({ setMode }: AuthFormProps) => {
       .then((result) => {
         dispatch(setUser(result.data.user));
         dispatch(setIsLogin(true));
-        localStorage.setItem("token", result.data.token);
+        localStorage.setItem("token", result.data.access_token);
       })
       .catch((err) => {
         console.error(err);
