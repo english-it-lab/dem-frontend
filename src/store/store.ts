@@ -1,5 +1,6 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 
+import eventProgramReducer from "@/slices/eventProgramSlice";
 import groupsReducer from "@/slices/groupsSlice";
 import juriesReducer from "@/slices/juriesSlice";
 import sectionsReducer from "@/slices/sectionsSlice";
@@ -10,6 +11,7 @@ import usersReducer from "@/slices/usersSlice";
 import userReducer from "../slices/userSlice";
 
 const rootReducer = combineReducers({
+  eventProgramReducer,
   groupsReducer,
   juriesReducer,
   sectionsReducer,
