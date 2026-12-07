@@ -50,13 +50,17 @@ const eventRegistrationOptionsSlice = createSlice({
       })
       .addCase(fetchEventRegistrationOptions.fulfilled, (state, action) => {
         const { eventId, options } = action.payload;
-        state.loadingEventIds = state.loadingEventIds.filter((id) => id !== eventId);
+        state.loadingEventIds = state.loadingEventIds.filter(
+          (id) => id !== eventId,
+        );
         state.optionsByEvent[eventId] = options;
         delete state.errorsByEvent[eventId];
       })
       .addCase(fetchEventRegistrationOptions.rejected, (state, action) => {
         const eventId = action.meta.arg;
-        state.loadingEventIds = state.loadingEventIds.filter((id) => id !== eventId);
+        state.loadingEventIds = state.loadingEventIds.filter(
+          (id) => id !== eventId,
+        );
         state.errorsByEvent[eventId] =
           action.payload ?? "Не удалось загрузить варианты для заявки.";
       });
