@@ -117,9 +117,19 @@ const EventApplicationDialog = ({
                 fullWidth
                 defaultValue=""
                 error={Boolean(errors.faculty)}
-                helperText={errors.faculty?.message}
+                helperText={
+                  errors.faculty?.message ??
+                  (registrationFields.faculties.length === 0
+                    ? "В справочнике нет факультетов"
+                    : undefined)
+                }
                 {...register("faculty", { required: "Выберите факультет" })}
               >
+                {registrationFields.faculties.length === 0 ? (
+                  <MenuItem value="" disabled>
+                    Нет доступных вариантов
+                  </MenuItem>
+                ) : null}
                 {registrationFields.faculties.map((faculty) => (
                   <MenuItem key={faculty} value={faculty}>
                     {faculty}
@@ -133,9 +143,19 @@ const EventApplicationDialog = ({
                 fullWidth
                 defaultValue=""
                 error={Boolean(errors.course)}
-                helperText={errors.course?.message}
+                helperText={
+                  errors.course?.message ??
+                  (registrationFields.courses.length === 0
+                    ? "В справочнике нет курсов"
+                    : undefined)
+                }
                 {...register("course", { required: "Выберите курс" })}
               >
+                {registrationFields.courses.length === 0 ? (
+                  <MenuItem value="" disabled>
+                    Нет доступных вариантов
+                  </MenuItem>
+                ) : null}
                 {registrationFields.courses.map((course) => (
                   <MenuItem key={course} value={course}>
                     {course}
@@ -149,11 +169,21 @@ const EventApplicationDialog = ({
                 fullWidth
                 defaultValue=""
                 error={Boolean(errors.teacher)}
-                helperText={errors.teacher?.message}
+                helperText={
+                  errors.teacher?.message ??
+                  (registrationFields.teachers.length === 0
+                    ? "В справочнике нет преподавателей"
+                    : undefined)
+                }
                 {...register("teacher", {
                   required: "Выберите научного руководителя",
                 })}
               >
+                {registrationFields.teachers.length === 0 ? (
+                  <MenuItem value="" disabled>
+                    Нет доступных вариантов
+                  </MenuItem>
+                ) : null}
                 {registrationFields.teachers.map((teacher) => (
                   <MenuItem key={teacher} value={teacher}>
                     {teacher}
