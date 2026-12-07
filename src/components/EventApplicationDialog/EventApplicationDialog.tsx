@@ -165,31 +165,24 @@ const EventApplicationDialog = ({
 
               <TextField
                 label="Научный руководитель"
-                select
                 fullWidth
-                defaultValue=""
+                placeholder="Иванов Иван Иванович"
                 error={Boolean(errors.teacher)}
                 helperText={
                   errors.teacher?.message ??
-                  (registrationFields.teachers.length === 0
-                    ? "В справочнике нет преподавателей"
-                    : undefined)
+                  "Укажите ФИО полностью, без инициалов и сокращений"
                 }
                 {...register("teacher", {
-                  required: "Выберите научного руководителя",
+                  required: "Укажите научного руководителя",
+                  setValueAs: (value: string) => value.trim(),
+                  pattern: {
+                    value:
+                      /^[A-Za-zА-Яа-яЁё]{2,}(?:[ -][A-Za-zА-Яа-яЁё]{2,})+$/,
+                    message:
+                      "Укажите ФИО полностью, используя русские или английские буквы",
+                  },
                 })}
-              >
-                {registrationFields.teachers.length === 0 ? (
-                  <MenuItem value="" disabled>
-                    Нет доступных вариантов
-                  </MenuItem>
-                ) : null}
-                {registrationFields.teachers.map((teacher) => (
-                  <MenuItem key={teacher} value={teacher}>
-                    {teacher}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
 
               <TextField
                 label="Секция выступления"

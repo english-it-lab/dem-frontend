@@ -5,7 +5,6 @@ import type { EventRegistrationOptions } from "@/types/eventRegistrationOptionsT
 const DEFAULT_REGISTRATION_FIELDS: IEvent["registrationFields"] = {
   faculties: [],
   courses: [],
-  teachers: [],
   presentationSections: ["Общая секция"],
 };
 
@@ -111,7 +110,6 @@ export const mapProgramToEvent = (
       ...DEFAULT_REGISTRATION_FIELDS,
       faculties: options.faculties.map((option) => option.value),
       courses: [...new Set(options.courses.map((option) => option.value))],
-      teachers: options.teachers.map((option) => option.value),
       presentationSections,
     },
   };

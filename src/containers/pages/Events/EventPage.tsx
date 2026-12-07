@@ -50,7 +50,6 @@ const EventPage = () => {
         ? mapProgramToEvent(program, {
             faculties: [],
             courses: [],
-            teachers: [],
           })
         : undefined);
   const isProgramLoading = numericEventId !== null && isLoading && !program;
