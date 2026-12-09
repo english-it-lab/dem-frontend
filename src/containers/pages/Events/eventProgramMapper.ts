@@ -1,10 +1,10 @@
 import type { IEvent } from "@/interfaces/eventInterface";
 import type { EventProgram } from "@/types/eventProgramTypes";
+import type { EventRegistrationOptions } from "@/types/eventRegistrationOptionsTypes";
 
 const DEFAULT_REGISTRATION_FIELDS: IEvent["registrationFields"] = {
-  faculties: ["Не указано"],
-  courses: ["Не указано"],
-  teachers: ["Не указано"],
+  faculties: [],
+  courses: [],
   presentationSections: ["Общая секция"],
 };
 
@@ -85,7 +85,10 @@ const getEventLocation = (program: EventProgram) => {
   return parts.length > 0 ? parts.join(", ") : "Место уточняется";
 };
 
-export const mapProgramToEvent = (program: EventProgram): IEvent => {
+export const mapProgramToEvent = (
+  program: EventProgram,
+  options: EventRegistrationOptions,
+): IEvent => {
   const sections = program.sections
     .map((section) => section.name)
     .filter(Boolean);
@@ -105,6 +108,8 @@ export const mapProgramToEvent = (program: EventProgram): IEvent => {
     sections,
     registrationFields: {
       ...DEFAULT_REGISTRATION_FIELDS,
+      faculties: [...new Set(options.faculties.map((option) => option.value))],
+      courses: [...new Set(options.courses.map((option) => option.value))],
       presentationSections,
     },
   };

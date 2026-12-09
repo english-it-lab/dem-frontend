@@ -75,7 +75,7 @@ const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
             Информация для участников
           </Typography>
           <Grid container spacing={3} sx={{ mt: 1 }}>
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Typography
                 variant="subtitle2"
                 color="text.secondary"
@@ -89,7 +89,7 @@ const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
                 ))}
               </Box>
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Typography
                 variant="subtitle2"
                 color="text.secondary"
@@ -105,20 +105,6 @@ const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
                     size="small"
                     variant="outlined"
                   />
-                ))}
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <Typography
-                variant="subtitle2"
-                color="text.secondary"
-                gutterBottom
-              >
-                Преподаватели / руководители:
-              </Typography>
-              <Box className={styles.chipsContainer}>
-                {event.registrationFields.teachers.map((t) => (
-                  <Chip key={t} label={t} size="small" variant="outlined" />
                 ))}
               </Box>
             </Grid>

@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 
+import { useAppSelector } from "@/hooks/redux_hooks";
 import type { IEvent } from "@/interfaces/eventInterface";
 import {
   getEventApplicationErrorMessage,
@@ -48,6 +49,12 @@ const EventApplicationDialog = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const { registrationFields } = event;
+  const eventOptions = useAppSelector(
+    (state) =>
+      state.eventRegistrationOptionsReducer.optionsByEvent[Number(event.id)],
+  );
+  const faculties = eventOptions?.faculties ?? [];
+  const courses = eventOptions?.courses ?? [];
 
   const handleClose = () => {
     reset();
@@ -116,13 +123,26 @@ const EventApplicationDialog = ({
                 select
                 fullWidth
                 defaultValue=""
-                error={Boolean(errors.faculty)}
-                helperText={errors.faculty?.message}
-                {...register("faculty", { required: "Выберите факультет" })}
+                error={Boolean(errors.facultyId)}
+                helperText={
+                  errors.facultyId?.message ??
+                  (faculties.length === 0
+                    ? "В справочнике нет факультетов"
+                    : undefined)
+                }
+                {...register("facultyId", {
+                  required: "Выберите факультет",
+                  valueAsNumber: true,
+                })}
               >
-                {registrationFields.faculties.map((faculty) => (
-                  <MenuItem key={faculty} value={faculty}>
-                    {faculty}
+                {faculties.length === 0 ? (
+                  <MenuItem value="" disabled>
+                    Нет доступных вариантов
+                  </MenuItem>
+                ) : null}
+                {faculties.map((faculty) => (
+                  <MenuItem key={faculty.id} value={faculty.id}>
+                    {faculty.label}
                   </MenuItem>
                 ))}
               </TextField>
@@ -132,34 +152,49 @@ const EventApplicationDialog = ({
                 select
                 fullWidth
                 defaultValue=""
-                error={Boolean(errors.course)}
-                helperText={errors.course?.message}
-                {...register("course", { required: "Выберите курс" })}
+                error={Boolean(errors.courseId)}
+                helperText={
+                  errors.courseId?.message ??
+                  (courses.length === 0
+                    ? "В справочнике нет курсов"
+                    : undefined)
+                }
+                {...register("courseId", {
+                  required: "Выберите курс",
+                  valueAsNumber: true,
+                })}
               >
-                {registrationFields.courses.map((course) => (
-                  <MenuItem key={course} value={course}>
-                    {course}
+                {courses.length === 0 ? (
+                  <MenuItem value="" disabled>
+                    Нет доступных вариантов
+                  </MenuItem>
+                ) : null}
+                {courses.map((course) => (
+                  <MenuItem key={course.id} value={course.id}>
+                    {course.label}
                   </MenuItem>
                 ))}
               </TextField>
 
               <TextField
                 label="Научный руководитель"
-                select
                 fullWidth
-                defaultValue=""
+                placeholder="Иванов Иван Иванович"
                 error={Boolean(errors.teacher)}
-                helperText={errors.teacher?.message}
+                helperText={
+                  errors.teacher?.message ??
+                  "Допустимы русские и английские буквы и знаки препинания"
+                }
                 {...register("teacher", {
-                  required: "Выберите научного руководителя",
+                  required: "Укажите научного руководителя",
+                  setValueAs: (value: string) => value.trim(),
+                  pattern: {
+                    value: /^[A-Za-zА-Яа-яЁё .,'’()-]+$/,
+                    message:
+                      "Используйте русские или английские буквы и допустимые знаки препинания",
+                  },
                 })}
-              >
-                {registrationFields.teachers.map((teacher) => (
-                  <MenuItem key={teacher} value={teacher}>
-                    {teacher}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
 
               <TextField
                 label="Секция выступления"

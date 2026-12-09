@@ -112,7 +112,9 @@ components / pages  ->  slices (thunks)  ->  services  ->  api/axios.api.ts
 - The event list (`src/containers/pages/Events/EventsPage.tsx`) renders `src/constants/mockData.ts`; there
   is no event-list service or slice yet. The single event page reads `GET /events/{id}/program/json` via
   `eventProgramService` / `eventProgramSlice` and still supports the old mock IDs.
-- `src/services/eventApplicationService.ts` is a stub: the backend has no applications endpoint.
+- `src/services/eventApplicationService.ts` still stubs application submission even though the backend
+  exposes a protected `POST /events/{id}/applications` endpoint. Registration choices load from
+  `/events/{id}/registration-options`; the backend application contract stores the selected labels as strings.
 - No tests of any kind.
 
 ## Keeping this file current

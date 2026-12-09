@@ -15,7 +15,6 @@ import styles from "./EventsPage.module.scss";
 const DEFAULT_REGISTRATION_FIELDS: IEvent["registrationFields"] = {
   faculties: ["Не указано"],
   courses: ["Не указано"],
-  teachers: ["Не указано"],
   presentationSections: ["Общая секция"],
 };
 
