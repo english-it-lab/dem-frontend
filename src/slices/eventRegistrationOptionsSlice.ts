@@ -6,12 +6,14 @@ import type { EventRegistrationOptions } from "@/types/eventRegistrationOptionsT
 
 type State = {
   optionsByEvent: Partial<Record<number, EventRegistrationOptions>>;
+  requestIdByEvent: Partial<Record<number, string>>;
   loadingEventIds: number[];
   errorsByEvent: Partial<Record<number, string>>;
 };
 
 const initialState: State = {
   optionsByEvent: {},
+  requestIdByEvent: {},
   loadingEventIds: [],
   errorsByEvent: {},
 };
@@ -43,6 +45,7 @@ const eventRegistrationOptionsSlice = createSlice({
     builder
       .addCase(fetchEventRegistrationOptions.pending, (state, action) => {
         const eventId = action.meta.arg;
+        state.requestIdByEvent[eventId] = action.meta.requestId;
         if (!state.loadingEventIds.includes(eventId)) {
           state.loadingEventIds.push(eventId);
         }
@@ -50,6 +53,7 @@ const eventRegistrationOptionsSlice = createSlice({
       })
       .addCase(fetchEventRegistrationOptions.fulfilled, (state, action) => {
         const { eventId, options } = action.payload;
+        if (state.requestIdByEvent[eventId] !== action.meta.requestId) return;
         state.loadingEventIds = state.loadingEventIds.filter(
           (id) => id !== eventId,
         );
@@ -58,11 +62,13 @@ const eventRegistrationOptionsSlice = createSlice({
       })
       .addCase(fetchEventRegistrationOptions.rejected, (state, action) => {
         const eventId = action.meta.arg;
+        if (state.requestIdByEvent[eventId] !== action.meta.requestId) return;
         state.loadingEventIds = state.loadingEventIds.filter(
           (id) => id !== eventId,
         );
         state.errorsByEvent[eventId] =
           action.payload ?? "Не удалось загрузить варианты для заявки.";
+        delete state.optionsByEvent[eventId];
       });
   },
 });

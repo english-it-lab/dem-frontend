@@ -108,7 +108,7 @@ export const mapProgramToEvent = (
     sections,
     registrationFields: {
       ...DEFAULT_REGISTRATION_FIELDS,
-      faculties: options.faculties.map((option) => option.value),
+      faculties: [...new Set(options.faculties.map((option) => option.value))],
       courses: [...new Set(options.courses.map((option) => option.value))],
       presentationSections,
     },

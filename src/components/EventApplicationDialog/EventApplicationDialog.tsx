@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 
+import { useAppSelector } from "@/hooks/redux_hooks";
 import type { IEvent } from "@/interfaces/eventInterface";
 import {
   getEventApplicationErrorMessage,
@@ -48,6 +49,12 @@ const EventApplicationDialog = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const { registrationFields } = event;
+  const eventOptions = useAppSelector(
+    (state) =>
+      state.eventRegistrationOptionsReducer.optionsByEvent[Number(event.id)],
+  );
+  const faculties = eventOptions?.faculties ?? [];
+  const courses = eventOptions?.courses ?? [];
 
   const handleClose = () => {
     reset();
@@ -116,23 +123,26 @@ const EventApplicationDialog = ({
                 select
                 fullWidth
                 defaultValue=""
-                error={Boolean(errors.faculty)}
+                error={Boolean(errors.facultyId)}
                 helperText={
-                  errors.faculty?.message ??
-                  (registrationFields.faculties.length === 0
+                  errors.facultyId?.message ??
+                  (faculties.length === 0
                     ? "В справочнике нет факультетов"
                     : undefined)
                 }
-                {...register("faculty", { required: "Выберите факультет" })}
+                {...register("facultyId", {
+                  required: "Выберите факультет",
+                  valueAsNumber: true,
+                })}
               >
-                {registrationFields.faculties.length === 0 ? (
+                {faculties.length === 0 ? (
                   <MenuItem value="" disabled>
                     Нет доступных вариантов
                   </MenuItem>
                 ) : null}
-                {registrationFields.faculties.map((faculty) => (
-                  <MenuItem key={faculty} value={faculty}>
-                    {faculty}
+                {faculties.map((faculty) => (
+                  <MenuItem key={faculty.id} value={faculty.id}>
+                    {faculty.label}
                   </MenuItem>
                 ))}
               </TextField>
@@ -142,23 +152,26 @@ const EventApplicationDialog = ({
                 select
                 fullWidth
                 defaultValue=""
-                error={Boolean(errors.course)}
+                error={Boolean(errors.courseId)}
                 helperText={
-                  errors.course?.message ??
-                  (registrationFields.courses.length === 0
+                  errors.courseId?.message ??
+                  (courses.length === 0
                     ? "В справочнике нет курсов"
                     : undefined)
                 }
-                {...register("course", { required: "Выберите курс" })}
+                {...register("courseId", {
+                  required: "Выберите курс",
+                  valueAsNumber: true,
+                })}
               >
-                {registrationFields.courses.length === 0 ? (
+                {courses.length === 0 ? (
                   <MenuItem value="" disabled>
                     Нет доступных вариантов
                   </MenuItem>
                 ) : null}
-                {registrationFields.courses.map((course) => (
-                  <MenuItem key={course} value={course}>
-                    {course}
+                {courses.map((course) => (
+                  <MenuItem key={course.id} value={course.id}>
+                    {course.label}
                   </MenuItem>
                 ))}
               </TextField>
@@ -170,16 +183,15 @@ const EventApplicationDialog = ({
                 error={Boolean(errors.teacher)}
                 helperText={
                   errors.teacher?.message ??
-                  "Укажите ФИО полностью, без инициалов и сокращений"
+                  "Допустимы русские и английские буквы и знаки препинания"
                 }
                 {...register("teacher", {
                   required: "Укажите научного руководителя",
                   setValueAs: (value: string) => value.trim(),
                   pattern: {
-                    value:
-                      /^[A-Za-zА-Яа-яЁё]{2,}(?:[ -][A-Za-zА-Яа-яЁё]{2,})+$/,
+                    value: /^[A-Za-zА-Яа-яЁё .,'’()-]+$/,
                     message:
-                      "Укажите ФИО полностью, используя русские или английские буквы",
+                      "Используйте русские или английские буквы и допустимые знаки препинания",
                   },
                 })}
               />
