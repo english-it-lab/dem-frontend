@@ -15,6 +15,9 @@ const TermsOfUsagePage = lazy(
 );
 const PolicyPage = lazy(() => import("@/containers/pages/Policy/PolicyPage"));
 const EventPage = lazy(() => import("@/containers/pages/Events/EventPage"));
+const EvaluationPage = lazy(
+  () => import("@/containers/pages/Events/Eval/EvalPage"),
+);
 
 const RouterFallback = () => <div>Loading...</div>;
 
@@ -35,6 +38,8 @@ const Router = () => {
         <Route path={PATHS.PROFILE} element={<ProfilePage />} />
         <Route path={PATHS.EVENTS} element={<EventsPage />} />
         <Route path={PATHS.EVENT} element={<EventPage />} />
+        <Route path={PATHS.EVENT_EVAL} element={<EvaluationPage />} />
+        <Route path={PATHS.EVENT_EVAL_WORK} element={<EvaluationPage />} />
         <Route
           path={`${PATHS.ADMIN}/*`}
           element={

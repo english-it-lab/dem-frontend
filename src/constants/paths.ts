@@ -13,6 +13,8 @@ const PATHS = {
   POLICY: "/policy",
   TERMS: "/terms",
   EVENT: "/event/:eventId",
+  EVENT_EVAL: "/event/:eventId/eval",
+  EVENT_EVAL_WORK: "/event/:eventId/eval/:workId",
 };
 
 export default PATHS;
