@@ -8,6 +8,7 @@ import EventCommittee from "@/containers/Widgets/EventCommittee/EventCommittee.t
 import EventJury from "@/containers/Widgets/EventJury/EventJury.tsx";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux_hooks.ts";
 import { fetchEventProgram } from "@/slices/eventProgramSlice.ts";
+import { fetchEventRegistrationOptions } from "@/slices/eventRegistrationOptionsSlice";
 
 import { mapProgramToEvent } from "./eventProgramMapper";
 import styles from "./EventsPage.module.scss";
@@ -17,6 +18,9 @@ const EventPage = () => {
   const dispatch = useAppDispatch();
   const { items, isLoading, error } = useAppSelector(
     (state) => state.eventProgramReducer,
+  );
+  const { optionsByEvent, errorsByEvent } = useAppSelector(
+    (state) => state.eventRegistrationOptionsReducer,
   );
 
   const parsedEventId = eventId ? Number(eventId) : Number.NaN;
@@ -29,9 +33,25 @@ const EventPage = () => {
     if (numericEventId === null) return;
 
     void dispatch(fetchEventProgram(numericEventId));
+    void dispatch(fetchEventRegistrationOptions(numericEventId));
   }, [dispatch, numericEventId]);
 
-  const event = mockEvent ?? (program ? mapProgramToEvent(program) : undefined);
+  const registrationOptions = numericEventId
+    ? optionsByEvent[numericEventId]
+    : undefined;
+  const registrationOptionsError = numericEventId
+    ? errorsByEvent[numericEventId]
+    : null;
+  const event =
+    mockEvent ??
+    (program && registrationOptions
+      ? mapProgramToEvent(program, registrationOptions)
+      : program
+        ? mapProgramToEvent(program, {
+            faculties: [],
+            courses: [],
+          })
+        : undefined);
   const isProgramLoading = numericEventId !== null && isLoading && !program;
   const programError = numericEventId !== null ? error : null;
 
@@ -59,6 +79,9 @@ const EventPage = () => {
 
         {event && programError ? (
           <Alert severity="error">{programError}</Alert>
+        ) : null}
+        {event && registrationOptionsError ? (
+          <Alert severity="warning">{registrationOptionsError}</Alert>
         ) : null}
       </Stack>
     </div>

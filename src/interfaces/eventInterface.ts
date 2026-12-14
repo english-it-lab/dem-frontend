@@ -11,7 +11,6 @@ export interface IEvent {
   registrationFields: {
     faculties: string[];
     courses: string[];
-    teachers: string[];
     presentationSections: string[];
     englishLevels?: string[];
     needsTranslator?: boolean;

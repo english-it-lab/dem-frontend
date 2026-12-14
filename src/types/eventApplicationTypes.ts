@@ -1,8 +1,8 @@
 export interface EventApplicationData {
   fullName: string;
   email: string;
-  faculty: string;
-  course: string;
+  facultyId: number;
+  courseId: number;
   teacher: string;
   presentationSection: string;
   presentationTopic: string;

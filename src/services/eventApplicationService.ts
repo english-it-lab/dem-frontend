@@ -7,16 +7,22 @@ import type {
   IEventParticipation,
 } from "@/types/eventApplicationTypes";
 
-// TODO: бэкенд-ручка для подачи заявок на мероприятие ещё не реализована.
-// Когда эндпоинт появится — заменить заглушку на реальный вызов через
-// `instance.post(`/events/${eventId}/applications`, data)` (см. sectionService.ts).
 export const submitEventApplication = async (
   eventId: string,
   data: EventApplicationData,
 ): Promise<void> => {
-  console.info("Заявка на мероприятие (заглушка):", { eventId, data });
-
-  await new Promise<void>((resolve) => setTimeout(resolve, 800));
+  await instance.post(`/events/${eventId}/applications`, {
+    full_name: data.fullName,
+    email: data.email,
+    faculty_id: data.facultyId,
+    course_id: data.courseId,
+    teacher: data.teacher,
+    presentation_section: data.presentationSection,
+    presentation_topic: data.presentationTopic,
+    english_level: data.englishLevel,
+    needs_translator: data.needsTranslator,
+    has_translator_education: data.hasTranslatorEducation,
+  });
 };
 
 export const getEventApplicationErrorMessage = (error: unknown): string => {

@@ -14,7 +14,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["ФИТ", "ФЭМ"],
       courses: ["1", "2", "3", "4"],
-      teachers: ["Иванов И.И.", "Петров П.П."],
       presentationSections: ["Научные исследования", "Методические разработки"],
     },
   },
@@ -30,7 +29,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["ФКН", "ПМИ"],
       courses: ["3", "4", "Магистратура 1"],
-      teachers: ["Сидоров С.С."],
       presentationSections: ["Введение в ML", "Глубокое обучение"],
       englishLevels: ["B1", "B2", "C1"],
       needsTranslator: true,
@@ -49,7 +47,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["ФИТ", "ИРИТ-РТФ"],
       courses: ["2", "3", "4"],
-      teachers: ["Кузнецов К.К.", "Смирнова С.С."],
       presentationSections: ["Frontend", "Backend"],
     },
   },
@@ -66,7 +63,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["ММФ", "ФИТ"],
       courses: ["3", "4", "Магистратура 1", "Магистратура 2"],
-      teachers: ["Волков В.В.", "Зайцева З.З."],
       presentationSections: [
         "Big Data",
         "Computer Vision",
@@ -88,7 +84,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["ИВМиИТ", "ИТИС"],
       courses: ["4", "Магистратура 1"],
-      teachers: ["Ахметов А.А."],
       presentationSections: ["Сетевая безопасность"],
     },
   },
@@ -109,7 +104,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Институт экологии", "Биологический факультет"],
       courses: ["2", "3", "4"],
-      teachers: ["Орлов О.О.", "Лебедева Л.Л."],
       presentationSections: ["Устойчивое развитие", "Зеленая энергетика"],
       needsTranslator: true,
     },
@@ -126,7 +120,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Исторический факультет", "Философский факультет"],
       courses: ["1", "2", "3", "4", "Магистратура 1", "Магистратура 2"],
-      teachers: ["Романов Р.Р."],
       presentationSections: ["Архивные исследования"],
     },
   },
@@ -146,7 +139,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Школа дизайна", "ФКН"],
       courses: ["2", "3", "4"],
-      teachers: ["Павлова П.П."],
       presentationSections: ["Прототипирование", "Дизайн-системы"],
       englishLevels: ["A2", "B1", "B2"],
     },
@@ -163,7 +155,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["МАРХИ", "Институт строительства и архитектуры"],
       courses: ["3", "4", "Магистратура 1"],
-      teachers: ["Соколов С.А.", "Белова Е.М."],
       presentationSections: ["Урбанистика", "Зеленое строительство"],
     },
   },
@@ -179,7 +170,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["ФЭМ", "ФКН"],
       courses: ["4", "Магистратура 1", "Магистратура 2"],
-      teachers: ["Морозов М.А."],
       presentationSections: ["Блокчейн"],
       englishLevels: ["B2", "C1"],
     },
@@ -196,7 +186,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Философский факультет", "Юридический факультет", "ФКН"],
       courses: ["3", "4", "Магистратура 1"],
-      teachers: ["Новикова Н.В.", "Козлов Д.С."],
       presentationSections: ["Этика в ИИ"],
     },
   },
@@ -212,7 +201,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Биологический факультет", "Факультет биоинженерии"],
       courses: ["3", "4", "Магистратура 1", "Магистратура 2"],
-      teachers: ["Денисов Д.А.", "Павлова О.И."],
       presentationSections: ["Генная инженерия", "Биоинформатика"],
       hasTranslatorEducation: true,
     },
@@ -230,7 +218,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Высшая школа менеджмента", "Факультет журналистики"],
       courses: ["2", "3", "4"],
-      teachers: ["Федорова А.В."],
       presentationSections: ["SMM", "Контент-маркетинг"],
     },
   },
@@ -250,7 +237,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["ИТИС", "ИРИТ-РТФ"],
       courses: ["3", "4", "Магистратура 1"],
-      teachers: ["Григорьев Г.П.", "Степанова С.С."],
       presentationSections: ["Автономная навигация", "Машинное зрение"],
       needsTranslator: true,
     },
@@ -267,7 +253,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Аэрокосмический факультет", "ФЭМ"],
       courses: ["4", "Магистратура 1", "Магистратура 2"],
-      teachers: ["Борисов Б.А."],
       presentationSections: ["Ракетные технологии"],
     },
   },
@@ -283,7 +268,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Школа дизайна", "ПМИ"],
       courses: ["1", "2", "3", "4"],
-      teachers: ["Михайлов М.М."],
       presentationSections: ["Геймдизайн", "Программирование на Unity"],
       englishLevels: ["A2", "B1", "B2", "C1"],
     },
@@ -301,7 +285,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Физический факультет"],
       courses: ["4", "Магистратура 1", "Магистратура 2"],
-      teachers: ["Егоров Е.П.", "Васильева В.А."],
       presentationSections: ["Квантовая теория поля", "Космология"],
       hasTranslatorEducation: true,
     },
@@ -319,7 +302,6 @@ export const mockEvents: IEvent[] = [
     registrationFields: {
       faculties: ["Школа дизайна", "ФИТ"],
       courses: ["3", "4"],
-      teachers: ["Алексеев А.А."],
       presentationSections: ["AR-приложения", "Интерактивное искусство"],
     },
   },
