@@ -109,14 +109,13 @@ components / pages  ->  slices (thunks)  ->  services  ->  api/axios.api.ts
   backend contract (`/auth/request-code` → `/auth/login` with a code, session checked via
   `/person/me`), but `src/services/userService.ts` and the admin users screen still call `/users/`,
   while the backend exposes `/people`.
-- Event pages (`src/containers/pages/Events/*`) render `src/constants/mockData.ts`; there is no event
-  service or slice.
 - **Auth contract does not match the backend.** The UI calls `/auth/register`, `/auth/login` with
   email + password, `/auth/logout`, `/auth/refresh_tokens` and `/users/`. The backend is
   passwordless (`/auth/request-code` → `/auth/login` with a code) and has `/people`, not `/users`.
   Logging in against the real API does not work yet.
-- The event list (`src/containers/pages/Events/EventsPage.tsx`) renders `src/constants/mockData.ts`; there
-  is no event-list service or slice yet. The single event page reads `GET /events/{id}/program/json` via
+- The event list (`src/containers/pages/Events/EventsPage.tsx`) still renders `src/constants/mockData.ts`.
+  The event-list service and Redux slice are available for connecting the catalog. The single event
+  page reads `GET /events/{id}/program/json` via
   `eventProgramService` / `eventProgramSlice` and still supports the old mock IDs.
 - `src/services/eventApplicationService.ts` is a stub: the backend has no applications endpoint.
 - No tests of any kind.
