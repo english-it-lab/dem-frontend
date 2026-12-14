@@ -19,6 +19,13 @@ updates:
     groups:
       npm-minor:
         update-types: [minor, patch]
+    ignore:
+      # Toolchain majors are moved by hand together with code changes; @types/node follows the
+      # Node major in .nvmrc.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: fix
       prefix-development: build
@@ -28,6 +35,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The Node major is a runtime decision (also .nvmrc and engines in package.json).
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: fix
       include: scope
