@@ -28,8 +28,13 @@ docker compose up --build  # nginx image on :8080, proxies /api to BACKEND_URL
 ```
 
 There is no test runner. CI (`.github/workflows/ci.yml`) runs, in order:
-`format:check` → `lint` → `typecheck` → `build:prod`; a Docker image is built on push to `main`.
-Run the same four locally before pushing.
+`format:check` → `lint` → `typecheck` → `build:prod`, then builds the Docker image and scans it
+with Trivy. Run the same four locally before pushing.
+
+On `main` the image is pushed to GHCR as `sha-<commit>` and release-please maintains a release PR;
+merging it tags `vX.Y.Z`, retags the tested image `X.Y.Z` (no rebuild) and opens a version bump PR
+in `dem-deploy`, which owns deployment and the end-to-end tests. Versions come from commit messages
+(`release-please-config.json`): never edit the version in `package.json` or `CHANGELOG.md` by hand.
 
 ## Run modes and config
 
@@ -95,7 +100,8 @@ components / pages  ->  slices (thunks)  ->  services  ->  api/axios.api.ts
   (`react` first, then external, `@/**` internal, parent, sibling), blank line between groups,
   alphabetized. `npm run lint:fix` repairs both.
 - `tsc -b` is strict; unused vars warn unless prefixed with `_`.
-- Commits: Conventional Commits in English (`feat:`, `fix:`, `docs:`, `build:`, `ci:`, …).
+- Commits: Conventional Commits in English (`feat:`, `fix:`, `docs:`, `build:`, `ci:`, …). PR
+  titles are checked too (`.github/workflows/pr-title.yml`), since squash merge uses them.
 
 ## Known gaps (as of 2026-12)
 

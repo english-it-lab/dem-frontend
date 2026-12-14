@@ -1,26 +1,40 @@
+name: CI/CD
+
+# One pipeline from check to release:
+#   PR            -> format, lint, typecheck, production build, image build + vulnerability scan
+#   push to main  -> the same checks, then the image is pushed to GHCR as sha-<commit> and main,
+#                    then release-please updates its release PR
+#   release PR merged -> GitHub Release vX.Y.Z, the tested sha-<commit> image is retagged X.Y.Z
+#                    (no rebuild: the image reads its settings at runtime), dem-deploy gets a
+#                    version bump PR
 on:
-  workflow_dispatch:
   pull_request:
   push:
-    branches:
-      - master
-      - main
-      - development
-      - stage
-      - testing
-      - test
+    branches: [main]
+  workflow_dispatch:
 
-# Deploy job removed 2026-10: the server was decommissioned. See git history to restore.
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a PR cancels its outdated run; every commit on main gets its own run,
+  # so a release is never cancelled by the next merge.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
 jobs:
   checks:
+    name: Checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -38,13 +52,144 @@ jobs:
       - name: Build application
         run: npm run build:prod
 
-  build:
-    if: ${{ github.event_name != 'pull_request' }}
+  image:
+    name: Docker image
     needs: [checks]
-    uses: PANiXiDA-Infrastructure/ci-cd/.github/workflows/docker-build.yml@main
-    with:
-      service-folder: .
-      image: ${{ vars.REGISTRY_URL }}/${{ github.repository }}/${{ vars.SERVICE_NAME }}:${{ github.run_number }}
-    secrets:
-      registry-user: ${{ secrets.REGISTRY_USER }}
-      registry-token: ${{ secrets.REGISTRY_TOKEN }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,format=long
+            type=ref,event=branch
+            type=ref,event=pr
+
+      - name: Build image for scanning
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}:scan
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Scan image for vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:scan
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push image
+        id: push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      # Artifact attestations are free for public repositories only (private ones need Enterprise Cloud).
+      - name: Attest build provenance
+        if: github.event_name != 'pull_request' && !github.event.repository.private
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  release:
+    name: Release Please
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - name: Update the release PR or publish the release
+        id: release
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        with:
+          # A PR opened with GITHUB_TOKEN does not trigger CI. Set RELEASE_PLEASE_TOKEN if the
+          # release PR must pass required status checks.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    name: Publish ${{ needs.release.outputs.tag }}
+    needs: [release]
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      TAG: ${{ needs.release.outputs.tag }}
+      RELEASE_SHA: ${{ needs.release.outputs.sha }}
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Promote the tested image to the release version
+        run: |
+          docker buildx imagetools create \
+            --tag "$IMAGE:$VERSION" \
+            --tag "$IMAGE:${VERSION%.*}" \
+            "$IMAGE:sha-$RELEASE_SHA"
+
+      - name: Propose the new version to dem-deploy
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_BOT_TOKEN }}
+          DEPLOY_REPOSITORY: ${{ vars.DEPLOY_REPOSITORY || 'english-it-lab/dem-deploy' }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::DEPLOY_BOT_TOKEN is not set, dem-deploy was not notified. Bump the version there by hand."
+            exit 0
+          fi
+          jq -n \
+            --arg service frontend \
+            --arg version "$VERSION" \
+            --arg image "$IMAGE:$VERSION" \
+            --arg release_url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" \
+            '{event_type: "service-released", client_payload: {service: $service, version: $version, image: $image, release_url: $release_url}}' \
+          | gh api "repos/$DEPLOY_REPOSITORY/dispatches" --input -
