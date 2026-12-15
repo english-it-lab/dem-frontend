@@ -15,6 +15,12 @@
   width: 100%;
 }
 
+.tabs {
+  max-width: 100%;
+  background: white;
+  border-radius: 10px;
+}
+
 .tabContent {
   display: flex;
   flex-direction: column;

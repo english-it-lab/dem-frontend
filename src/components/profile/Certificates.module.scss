@@ -1,3 +1,24 @@
+.fields,
+.member {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.member {
+  grid-template-columns: minmax(0, 1fr) 180px 140px;
+  padding: 14px 0;
+  border-top: 1px solid #e2e7ef;
+}
+
+@media (max-width: 680px) {
+  .member,
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .container {
   width: min(100%, 850px);
   padding: 20px;

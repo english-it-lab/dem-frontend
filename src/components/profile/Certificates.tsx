@@ -12,6 +12,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/redux_hooks";
 import { fetchCertificates, saveCertificate } from "@/slices/certificateSlice";
 
+import CertificateOrganizer from "./CertificateOrganizer";
 import styles from "./Certificates.module.scss";
 
 function Download({ eventId }: { eventId: number }) {
@@ -105,6 +106,9 @@ export default function Certificates() {
           {!doc.reason && <Download eventId={doc.event_id} />}
         </Paper>
       ))}
+      {data && data.managed_events.length > 0 && (
+        <CertificateOrganizer events={data.managed_events} />
+      )}
     </Stack>
   );
 }

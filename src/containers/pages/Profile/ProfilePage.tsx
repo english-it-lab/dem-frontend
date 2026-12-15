@@ -19,6 +19,7 @@ const ProfilePage = () => {
     <div className={styles.pageContainer}>
       <Box className={styles.tabsContainer}>
         <Tabs
+          className={styles.tabs}
           value={activeTab}
           onChange={handleTabChange}
           variant="scrollable"

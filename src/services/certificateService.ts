@@ -1,12 +1,38 @@
 import axios from "axios";
 
 import instance from "@/api/axios.api";
-import type { CertificateDashboard } from "@/types/certificateTypes";
+import type {
+  CertificateDashboard,
+  CertificateRoster,
+  Preview,
+  Publication,
+} from "@/types/certificateTypes";
 
 export async function getCertificates(signal: AbortSignal) {
   return (
     await instance.get<CertificateDashboard>("/certificates/me", { signal })
   ).data;
+}
+
+export async function getRoster(id: number, signal: AbortSignal) {
+  return (
+    await instance.get<CertificateRoster>(`/certificates/${id}/roster`, {
+      signal,
+    })
+  ).data;
+}
+
+export async function publish(id: number, data: Publication) {
+  await instance.post(`/certificates/${id}/publish`, data);
+}
+
+export async function preview(id: number, data: Preview, signal: AbortSignal) {
+  const response = await instance.post<Blob>(
+    `/certificates/${id}/preview`,
+    data,
+    { responseType: "blob", signal },
+  );
+  if (!signal.aborted) savePdf(response.data, "Образец.pdf");
 }
 
 export async function downloadCertificate(
@@ -18,10 +44,14 @@ export async function downloadCertificate(
     { responseType: "blob", signal },
   );
   if (signal.aborted) return;
+  savePdf(data, `Сертификат-${eventId}.pdf`);
+}
+
+function savePdf(data: Blob, name: string) {
   const url = URL.createObjectURL(data);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `Сертификат-${eventId}.pdf`;
+  link.download = name;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
