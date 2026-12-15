@@ -1,0 +1,44 @@
+import axios from "axios";
+
+import instance from "@/api/axios.api";
+import type { CertificateDashboard } from "@/types/certificateTypes";
+
+export async function getCertificates(signal: AbortSignal) {
+  return (
+    await instance.get<CertificateDashboard>("/certificates/me", { signal })
+  ).data;
+}
+
+export async function downloadCertificate(
+  eventId: number,
+  signal: AbortSignal,
+) {
+  const { data } = await instance.get<Blob>(
+    `/certificates/${eventId}/download`,
+    { responseType: "blob", signal },
+  );
+  if (signal.aborted) return;
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Сертификат-${eventId}.pdf`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+export async function certificateError(error: unknown) {
+  if (axios.isAxiosError(error)) {
+    if (error.response?.status === 401)
+      return "Войдите в аккаунт для доступа к документам.";
+    let data = error.response?.data;
+    if (data instanceof Blob) {
+      try {
+        data = JSON.parse(await data.text());
+      } catch {
+        data = null;
+      }
+    }
+    if (typeof data?.detail === "string") return data.detail;
+  }
+  return "Не удалось выполнить запрос. Проверьте соединение и попробуйте ещё раз.";
+}

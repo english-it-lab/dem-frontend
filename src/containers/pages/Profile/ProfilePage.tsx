@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { Box, Tab, Tabs } from "@mui/material";
 
+import Certificates from "@/components/profile/Certificates";
 import MyApplications from "@/components/profile/MyApplications";
 import ProfileBar from "@/components/profile/ProfileBar";
 
@@ -17,12 +18,21 @@ const ProfilePage = () => {
   return (
     <div className={styles.pageContainer}>
       <Box className={styles.tabsContainer}>
-        <Tabs value={activeTab} onChange={handleTabChange} centered>
+        <Tabs
+          value={activeTab}
+          onChange={handleTabChange}
+          variant="scrollable"
+          scrollButtons="auto"
+          aria-label="Личный кабинет"
+        >
           <Tab label="Профиль" />
           <Tab label="Мои заявки" />
+          <Tab label="Документы" />
         </Tabs>
         <Box className={styles.tabContent}>
-          {activeTab === 0 ? <ProfileBar /> : <MyApplications />}
+          {activeTab === 0 && <ProfileBar />}
+          {activeTab === 1 && <MyApplications />}
+          {activeTab === 2 && <Certificates />}
         </Box>
       </Box>
     </div>
