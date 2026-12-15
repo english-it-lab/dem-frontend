@@ -45,6 +45,16 @@ function resultValue(member: CertificateMember) {
   return member.place ? String(member.place) : "present";
 }
 
+function prizeWarning(members: CertificateMember[]) {
+  const places = new Set(members.map((member) => member.place));
+  const missing = [];
+  if ((places.has(2) || places.has(3)) && !places.has(1)) missing.push("1-е");
+  if (places.has(3) && !places.has(2)) missing.push("2-е");
+  if (!missing.length) return null;
+  const noun = missing.length === 1 ? "место" : "места";
+  return `Призовые места должны идти подряд. Укажите ${missing.join(" и ")} ${noun}.`;
+}
+
 function RosterEditor({ id }: { id: number }) {
   const dispatch = useAppDispatch();
   const [form, setForm] = useState<CertificateRoster>();
@@ -68,6 +78,7 @@ function RosterEditor({ id }: { id: number }) {
     );
   const locked = !!form.published_at;
   const present = form.members.filter((m) => m.attended);
+  const warning = locked ? null : prizeWarning(present);
   const missing = form.members.filter((m) => m.attended === null).length;
   const settings: CertificateSettings = {
     template: form.template,
@@ -111,7 +122,7 @@ function RosterEditor({ id }: { id: number }) {
   }
 
   async function publish() {
-    if (!form || busy) return;
+    if (!form || busy || warning) return;
     setBusy(true);
     setConfirm(false);
     const decisions = form.members.map(({ person_id, attended, place }) => ({
@@ -247,10 +258,12 @@ function RosterEditor({ id }: { id: number }) {
           <Typography>
             К выдаче — {present.length}. Без отметки — {missing}.
           </Typography>
+          {warning && <Alert severity="warning">{warning}</Alert>}
           <Button
             variant="contained"
             disabled={
               busy ||
+              !!warning ||
               !!missing ||
               !form.event_date ||
               present.some((m) => !m.recipient)
