@@ -107,7 +107,7 @@ function RosterEditor({ id }: { id: number }) {
   const locked = !!form.published_at;
   const present = form.members.filter((m) => m.attended);
   const warning = locked ? null : prizeWarning(present);
-  const missingJurors = !locked && present.some((m) => m.place && !m.jury_id);
+  const hasUnassignedPrizes = present.some((m) => m.place && !m.jury_id);
   const missing = form.members.filter((m) => m.attended === null).length;
   const settings: CertificateSettings = {
     template: form.template,
@@ -159,7 +159,7 @@ function RosterEditor({ id }: { id: number }) {
   }
 
   async function publish() {
-    if (!form || busy || warning || missingJurors) return;
+    if (!form || busy || warning) return;
     setBusy(true);
     setConfirm(false);
     const decisions = form.members.map(
@@ -310,7 +310,6 @@ function RosterEditor({ id }: { id: number }) {
                 busy ||
                 !member.attended ||
                 !member.recipient ||
-                (!!member.place && !member.jury_id) ||
                 !form.event_date
               }
               onClick={() => showPreview(member)}
@@ -325,9 +324,10 @@ function RosterEditor({ id }: { id: number }) {
               label="Член жюри"
               size="small"
               disabled={busy}
-              value={member.jury_id ?? ""}
+              value={member.jury_id ?? "none"}
               onChange={(e) => {
-                const juryId = Number(e.target.value);
+                const juryId =
+                  e.target.value === "none" ? null : Number(e.target.value);
                 setError(undefined);
                 setForm(
                   (current) =>
@@ -349,6 +349,7 @@ function RosterEditor({ id }: { id: number }) {
                 },
               }}
             >
+              <MenuItem value="none">Не указывать</MenuItem>
               {form.jurors.map((juror) => (
                 <MenuItem key={juror.id} value={juror.id}>
                   {juror.name}
@@ -365,11 +366,10 @@ function RosterEditor({ id }: { id: number }) {
             К выдаче — {present.length}. Без отметки — {missing}.
           </Typography>
           {warning && <Alert severity="warning">{warning}</Alert>}
-          {missingJurors && (
-            <Alert severity="warning">
-              {form.jurors.length
-                ? "Выберите члена жюри для каждого призёра."
-                : "Чтобы подтвердить призовые места, назначьте жюри на секции мероприятия и заполните ФИО членов жюри."}
+          {hasUnassignedPrizes && !form.jurors.length && (
+            <Alert severity="info">
+              На секциях мероприятия нет назначенных членов жюри с заполненным
+              ФИО.
             </Alert>
           )}
           <Button
@@ -377,7 +377,6 @@ function RosterEditor({ id }: { id: number }) {
             disabled={
               busy ||
               !!warning ||
-              missingJurors ||
               !!missing ||
               !form.event_date ||
               present.some((m) => !m.recipient)
@@ -395,6 +394,11 @@ function RosterEditor({ id }: { id: number }) {
                 {present.filter((m) => m.place).length}. Отсутствовали —{" "}
                 {form.members.length - present.length}.
               </Typography>
+              {hasUnassignedPrizes && (
+                <Alert severity="warning" sx={{ mt: 2 }}>
+                  Члены жюри указаны не для всех призёров. Продолжить выдачу?
+                </Alert>
+              )}
               <Alert severity="warning" sx={{ mt: 2 }}>
                 Документы сразу станут доступны участникам. Изменить результаты
                 и образец после подтверждения нельзя.
@@ -403,7 +407,9 @@ function RosterEditor({ id }: { id: number }) {
             <DialogActions>
               <Button onClick={() => setConfirm(false)}>Назад</Button>
               <Button variant="contained" onClick={publish}>
-                Подтвердить итоги
+                {hasUnassignedPrizes
+                  ? "Продолжить выдачу"
+                  : "Подтвердить итоги"}
               </Button>
             </DialogActions>
           </Dialog>
