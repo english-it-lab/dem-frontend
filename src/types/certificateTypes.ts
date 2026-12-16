@@ -7,13 +7,25 @@ export type CertificateEvent = {
 
 export type Place = 1 | 2 | 3 | null;
 export type CertificateDashboard = {
-  documents: (CertificateEvent & { reason: string | null; place: Place })[];
+  documents: (CertificateEvent & {
+    reason: string | null;
+    place: Place;
+    jury_name: string | null;
+  })[];
   managed_events: CertificateEvent[];
 };
 
 export type CertificateSettings = {
   organization: string;
-  template: "azure" | "emerald" | "classic";
+  template:
+    | "azure"
+    | "emerald"
+    | "classic"
+    | "imperial"
+    | "wine"
+    | "graphite"
+    | "violet";
+  frame: "classic" | "ornate" | "minimal" | "none";
   event_time: string;
   venue: string;
 };
@@ -23,16 +35,22 @@ export type CertificateMember = {
   recipient: string;
   attended: boolean | null;
   place: Place;
+  jury_name: string | null;
 };
+
+type CertificateJuror = { id: number; name: string };
 
 export type CertificateRoster = CertificateEvent &
   CertificateSettings & {
     members: CertificateMember[];
+    jurors: CertificateJuror[];
   };
 
 export type Publication = CertificateSettings & {
-  decisions: Omit<CertificateMember, "recipient">[];
+  decisions: (Pick<CertificateMember, "person_id" | "attended" | "place"> & {
+    jury_id: number | null;
+  })[];
 };
 
 export type Preview = CertificateSettings &
-  Pick<CertificateMember, "person_id" | "place">;
+  Pick<CertificateMember, "person_id" | "place"> & { jury_id: number | null };

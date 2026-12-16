@@ -12,10 +12,17 @@
   border-top: 1px solid #e2e7ef;
 }
 
+.juror {
+  grid-column: 2 / -1;
+}
+
 @media (max-width: 680px) {
   .member,
   .fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .juror {
+    grid-column: auto;
   }
 }
 

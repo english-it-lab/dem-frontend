@@ -39,6 +39,34 @@ const resultLabels = [
   ["3", "3-е место"],
 ];
 
+const palettes = [
+  ["azure", "Лазурь"],
+  ["emerald", "Изумруд"],
+  ["classic", "Золото"],
+  ["imperial", "Бордо"],
+  ["wine", "Винный"],
+  ["graphite", "Графит"],
+  ["violet", "Фиолетовый"],
+] as const satisfies readonly (readonly [
+  CertificateSettings["template"],
+  string,
+])[];
+
+const frames = [
+  ["classic", "Двойная с ромбами"],
+  ["ornate", "Орнаментальная"],
+  ["minimal", "Тонкая линия"],
+  ["none", "Без рамки"],
+] as const satisfies readonly (readonly [
+  CertificateSettings["frame"],
+  string,
+])[];
+
+type EditableMember = CertificateMember & { jury_id?: number | null };
+type EditableRoster = Omit<CertificateRoster, "members"> & {
+  members: EditableMember[];
+};
+
 function resultValue(member: CertificateMember) {
   if (member.attended === null) return "";
   if (!member.attended) return "absent";
@@ -57,7 +85,7 @@ function prizeWarning(members: CertificateMember[]) {
 
 function RosterEditor({ id }: { id: number }) {
   const dispatch = useAppDispatch();
-  const [form, setForm] = useState<CertificateRoster>();
+  const [form, setForm] = useState<EditableRoster>();
   const [error, setError] = useState<string>();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,9 +107,11 @@ function RosterEditor({ id }: { id: number }) {
   const locked = !!form.published_at;
   const present = form.members.filter((m) => m.attended);
   const warning = locked ? null : prizeWarning(present);
+  const missingJurors = !locked && present.some((m) => m.place && !m.jury_id);
   const missing = form.members.filter((m) => m.attended === null).length;
   const settings: CertificateSettings = {
     template: form.template,
+    frame: form.frame,
     organization: form.organization,
     venue: form.venue,
     event_time: form.event_time,
@@ -89,6 +119,9 @@ function RosterEditor({ id }: { id: number }) {
 
   function update(member: CertificateMember, value: string) {
     setError(undefined);
+    const place = ["1", "2", "3"].includes(value)
+      ? (Number(value) as Place)
+      : null;
     setForm(
       (current) =>
         current && {
@@ -99,22 +132,26 @@ function RosterEditor({ id }: { id: number }) {
               : {
                   ...row,
                   attended: value !== "absent",
-                  place: ["1", "2", "3"].includes(value)
-                    ? (Number(value) as Place)
-                    : null,
+                  place,
+                  jury_id: place ? row.jury_id : null,
                 },
           ),
         },
     );
   }
 
-  async function showPreview(member: CertificateMember) {
+  async function showPreview(member: EditableMember) {
     setBusy(true);
     setError(undefined);
     const result = await dispatch(
       previewCertificate({
         id,
-        data: { ...settings, person_id: member.person_id, place: member.place },
+        data: {
+          ...settings,
+          person_id: member.person_id,
+          place: member.place,
+          jury_id: member.jury_id ?? null,
+        },
       }),
     );
     if (previewCertificate.rejected.match(result)) setError(result.payload);
@@ -122,14 +159,17 @@ function RosterEditor({ id }: { id: number }) {
   }
 
   async function publish() {
-    if (!form || busy || warning) return;
+    if (!form || busy || warning || missingJurors) return;
     setBusy(true);
     setConfirm(false);
-    const decisions = form.members.map(({ person_id, attended, place }) => ({
-      person_id,
-      attended,
-      place,
-    }));
+    const decisions = form.members.map(
+      ({ person_id, attended, place, jury_id }) => ({
+        person_id,
+        attended,
+        place,
+        jury_id: jury_id ?? null,
+      }),
+    );
     const result = await dispatch(
       publishResults({ id, data: { ...settings, decisions } }),
     );
@@ -165,7 +205,7 @@ function RosterEditor({ id }: { id: number }) {
       <div className={styles.fields}>
         <TextField
           select
-          label="Образец"
+          label="Цвет"
           disabled={locked || busy}
           value={form.template}
           onChange={(e) =>
@@ -175,9 +215,29 @@ function RosterEditor({ id }: { id: number }) {
             })
           }
         >
-          <MenuItem value="azure">Лазурь</MenuItem>
-          <MenuItem value="emerald">Изумруд</MenuItem>
-          <MenuItem value="classic">Классика · золото</MenuItem>
+          {palettes.map(([value, label]) => (
+            <MenuItem key={value} value={value}>
+              {label}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          select
+          label="Рамка"
+          disabled={locked || busy}
+          value={form.frame}
+          onChange={(e) =>
+            setForm({
+              ...form,
+              frame: e.target.value as CertificateSettings["frame"],
+            })
+          }
+        >
+          {frames.map(([value, label]) => (
+            <MenuItem key={value} value={value}>
+              {label}
+            </MenuItem>
+          ))}
         </TextField>
         <TextField
           type="time"
@@ -212,10 +272,17 @@ function RosterEditor({ id }: { id: number }) {
       )}
       {form.members.map((member) => (
         <div key={member.person_id} className={styles.member}>
-          <Typography fontWeight={600}>
-            {member.recipient ||
-              `Пользователь №${member.person_id} · ФИО не заполнено`}
-          </Typography>
+          <Stack spacing={0.5}>
+            <Typography fontWeight={600}>
+              {member.recipient ||
+                `Пользователь №${member.person_id} · ФИО не заполнено`}
+            </Typography>
+            {member.jury_name && (
+              <Typography color="text.secondary">
+                Член жюри — {member.jury_name}
+              </Typography>
+            )}
+          </Stack>
           <TextField
             select
             label="Результат"
@@ -243,12 +310,51 @@ function RosterEditor({ id }: { id: number }) {
                 busy ||
                 !member.attended ||
                 !member.recipient ||
+                (!!member.place && !member.jury_id) ||
                 !form.event_date
               }
               onClick={() => showPreview(member)}
             >
               Образец PDF
             </Button>
+          )}
+          {!locked && member.place && form.jurors.length > 0 && (
+            <TextField
+              className={styles.juror}
+              select
+              label="Член жюри"
+              size="small"
+              disabled={busy}
+              value={member.jury_id ?? ""}
+              onChange={(e) => {
+                const juryId = Number(e.target.value);
+                setError(undefined);
+                setForm(
+                  (current) =>
+                    current && {
+                      ...current,
+                      members: current.members.map((row) =>
+                        row.person_id === member.person_id
+                          ? { ...row, jury_id: juryId }
+                          : row,
+                      ),
+                    },
+                );
+              }}
+              slotProps={{
+                select: {
+                  SelectDisplayProps: {
+                    "aria-label": `Член жюри — ${member.recipient}`,
+                  },
+                },
+              }}
+            >
+              {form.jurors.map((juror) => (
+                <MenuItem key={juror.id} value={juror.id}>
+                  {juror.name}
+                </MenuItem>
+              ))}
+            </TextField>
           )}
         </div>
       ))}
@@ -259,11 +365,19 @@ function RosterEditor({ id }: { id: number }) {
             К выдаче — {present.length}. Без отметки — {missing}.
           </Typography>
           {warning && <Alert severity="warning">{warning}</Alert>}
+          {missingJurors && (
+            <Alert severity="warning">
+              {form.jurors.length
+                ? "Выберите члена жюри для каждого призёра."
+                : "Чтобы подтвердить призовые места, назначьте жюри на секции мероприятия и заполните ФИО членов жюри."}
+            </Alert>
+          )}
           <Button
             variant="contained"
             disabled={
               busy ||
               !!warning ||
+              missingJurors ||
               !!missing ||
               !form.event_date ||
               present.some((m) => !m.recipient)

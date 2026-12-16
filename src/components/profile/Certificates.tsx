@@ -102,6 +102,11 @@ export default function Certificates() {
                   : "Сертификат участия"}
               </Typography>
             )}
+            {!doc.reason && doc.jury_name && (
+              <Typography color="text.secondary">
+                Член жюри — {doc.jury_name}
+              </Typography>
+            )}
           </Stack>
           {!doc.reason && <Download eventId={doc.event_id} />}
         </Paper>
