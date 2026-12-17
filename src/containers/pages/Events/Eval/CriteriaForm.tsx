@@ -38,7 +38,9 @@ const CriteriaForm = ({ criteria, value, onChange, showResult }: Props) => {
 
   const average = useMemo(() => {
     const scores = criteria
-      .filter((c): c is Extract<Criterion, { type: "score" }> => c.type === "score")
+      .filter(
+        (c): c is Extract<Criterion, { type: "score" }> => c.type === "score",
+      )
       .map((c) => values[c.id])
       .filter((v): v is number => typeof v === "number");
 
@@ -63,15 +65,16 @@ const CriteriaForm = ({ criteria, value, onChange, showResult }: Props) => {
             <Box key={c.id}>
               <Typography variant="h5">{c.label}</Typography>
               {c.description ? (
-                <Typography
-                  variant="h6"
-                  color="text.secondary"
-                  display="block"
-                >
+                <Typography variant="h6" color="text.secondary" display="block">
                   {c.description}
                 </Typography>
               ) : null}
-              <Stack direction="row" spacing={2} alignItems="center" sx={{ pl: 3 }}>
+              <Stack
+                direction="row"
+                spacing={2}
+                alignItems="center"
+                sx={{ pl: 3 }}
+              >
                 <Slider
                   min={c.min}
                   max={c.max}
@@ -102,7 +105,11 @@ const CriteriaForm = ({ criteria, value, onChange, showResult }: Props) => {
                 onChange={(e) => setField(c.id, e.target.value === "true")}
               >
                 <FormControlLabel value="true" control={<Radio />} label="Да" />
-                <FormControlLabel value="false" control={<Radio />} label="Нет" />
+                <FormControlLabel
+                  value="false"
+                  control={<Radio />}
+                  label="Нет"
+                />
               </RadioGroup>
             </FormControl>
           );

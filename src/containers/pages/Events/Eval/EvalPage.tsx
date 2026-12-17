@@ -13,11 +13,12 @@ import {
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { mockWorksByEvent } from "@/constants/mockWork";
+
 import CriteriaForm, {
   type Criterion,
   type CriteriaValues,
 } from "./CriteriaForm";
-import { mockWorksByEvent } from "@/constants/mockWork";
 import styles from "./EvalPage.module.scss";
 
 const DEFAULT_CRITERIA: Criterion[] = [
@@ -25,7 +26,7 @@ const DEFAULT_CRITERIA: Criterion[] = [
     id: "organization",
     type: "score",
     label: "Organization",
-    description: "Оценивается логичность и целостность выступления", 
+    description: "Оценивается логичность и целостность выступления",
     min: 0,
     max: 4,
   },
@@ -68,14 +69,6 @@ const DEFAULT_CRITERIA: Criterion[] = [
   },
 ];
 
-const SCORE_CRITERIA_IDS = [
-  "organization",
-  "content",
-  "visualization",
-  "mechanics",
-  "delivery",
-] as const;
-
 const EvaluationPage = () => {
   const { eventId, workId } = useParams<{
     eventId: string;
@@ -95,8 +88,7 @@ const EvaluationPage = () => {
 
   const [drafts, setDrafts] = useState<Record<number, CriteriaValues>>({});
   const [saving, setSaving] = useState(false);
-  
-  
+
   const [showResult, setShowResult] = useState(false);
 
   useEffect(() => {
@@ -123,7 +115,7 @@ const EvaluationPage = () => {
     setDrafts((prev) => ({ ...prev, [currentWork.id]: values }));
     setShowResult(false);
   };
-  const handleSave = async () => { 
+  const handleSave = async () => {
     if (!currentWork) return;
     setSaving(true);
     try {
@@ -186,7 +178,7 @@ const EvaluationPage = () => {
               </Box>
             ) : null}
           </Paper>
-            
+
           <Stack spacing={2} className={styles.content}>
             {currentWork ? (
               <>
@@ -206,14 +198,10 @@ const EvaluationPage = () => {
                   showResult={showResult}
                 />
 
-                <Button
-                  variant="outlined"
-                  onClick={() => setShowResult(true)}
-                  >
+                <Button variant="outlined" onClick={() => setShowResult(true)}>
                   Итог
                 </Button>
                 <Stack direction="row" spacing={1} justifyContent="flex-end">
-                  
                   <Button
                     disabled={currentIndex <= 0}
                     onClick={() => goTo(currentIndex - 1)}
