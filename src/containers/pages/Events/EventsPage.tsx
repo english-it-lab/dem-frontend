@@ -85,6 +85,15 @@ const EventsPage = () => {
   const [topicsError, setTopicsError] = useState<string | null>(null);
 
   useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Мероприятия - DEM";
+
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
+  useEffect(() => {
     void dispatch(fetchSections());
   }, [dispatch]);
 

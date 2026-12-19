@@ -31,7 +31,7 @@ const EventCard = ({ event, status }: EventCardProps) => {
     <Card className={styles.eventCard}>
       <CardActionArea
         component={Link}
-        to={generatePath(PATHS.EVENT, { eventId: event.id })}
+        to={generatePath(PATHS.EVENT, { eventId: String(event.id) })}
         aria-labelledby={titleId}
         className={styles.cardActionArea}
       >
