@@ -11,12 +11,12 @@ import { generatePath, Link } from "react-router-dom";
 
 import { eventTypeMap } from "@/constants/events.ts";
 import PATHS from "@/constants/paths";
-import type { IEvent } from "@/interfaces/eventInterface";
+import type { EventCardData } from "@/interfaces/eventInterface";
 
 import styles from "./EventCard.module.scss";
 
 type EventCardProps = {
-  event: IEvent;
+  event: EventCardData;
   status?: string;
 };
 
@@ -47,7 +47,7 @@ const EventCard = ({ event, status }: EventCardProps) => {
               {event.name}
             </Typography>
             <Chip
-              label={eventTypeMap[event.type]}
+              label={event.type ? eventTypeMap[event.type] : "Тип не указан"}
               size="small"
               variant="outlined"
               className={styles.typeChip}
