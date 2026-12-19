@@ -18,3 +18,10 @@ export interface IEvent {
     hasTranslatorEducation?: boolean;
   };
 }
+
+export type EventCardData = Pick<
+  IEvent,
+  "id" | "name" | "date" | "time" | "location" | "sections"
+> & {
+  type: IEvent["type"] | null;
+};
