@@ -6,6 +6,7 @@ import type {
   authData,
   LoginResponse,
   PersonDto,
+  PersonUpdateData,
   RequestCodeData,
 } from "@/types/authorizationTypes";
 
@@ -31,7 +32,7 @@ const mapPersonToUser = (person: PersonDto): IUser => ({
   firstname: person.first_name ?? "",
   lastname: person.last_name ?? "",
   email: person.email ?? "",
-  phone: "",
+  phone: person.phone ?? "",
   currentRole: person.position ?? person.title ?? "",
 });
 
@@ -39,6 +40,40 @@ export const getCurrentPerson = async (): Promise<IUser> => {
   const response = await instance.get<PersonDto>("/person/me");
 
   return mapPersonToUser(response.data);
+};
+
+export const updateCurrentPerson = async (
+  data: PersonUpdateData,
+): Promise<IUser> => {
+  const response = await instance.patch<PersonDto>("/person/", data);
+
+  return mapPersonToUser(response.data);
+};
+
+export const getPersonErrorMessage = (error: unknown): string => {
+  if (!axios.isAxiosError(error)) {
+    return "Не удалось сохранить профиль. Попробуйте позже.";
+  }
+
+  if (error.response?.status === 401) {
+    return "Сессия истекла. Войдите снова.";
+  }
+
+  if (error.response?.status === 409) {
+    return "Профиль не найден.";
+  }
+
+  if (error.response?.status === 422) {
+    return "Проверьте корректность введённых данных.";
+  }
+
+  const detail = error.response?.data?.detail;
+
+  if (typeof detail === "string") {
+    return detail;
+  }
+
+  return "Не удалось сохранить профиль. Попробуйте позже.";
 };
 
 export const getAuthErrorMessage = (error: unknown): string => {

@@ -19,6 +19,16 @@ export type PersonDto = {
   position: string | null;
   workplace: string | null;
   tg_name: string | null;
+  phone?: string | null;
+};
+
+export type PersonUpdateData = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  // Телефон пока отсутствует в основной схеме people (есть только в ветке
+  // feat/update-person-fields), поэтому фронтенд не отправляет его как
+  // обязательное поле. Когда бэкенд добавит поле phone, его можно включить.
 };
 
 export type RequestCodeData = {

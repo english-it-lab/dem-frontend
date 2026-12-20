@@ -2,13 +2,19 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import { Button, IconButton } from "@mui/material";
+import { Alert, Button, IconButton } from "@mui/material";
 
 import RoleChoiceModal from "@/components/RoleChoiceModal";
 import { useAppSelector, useAppDispatch } from "@/hooks/redux_hooks";
 import type { IUser } from "@/interfaces/userInterface";
+import {
+  getPersonErrorMessage,
+  updateCurrentPerson,
+} from "@/services/authorizationService";
 import { userSlice } from "@/slices/userSlice";
 import styles from "@/styles/ProfileBar.module.scss";
+
+type EditableField = "firstname" | "lastname" | "phone" | "email";
 
 const ProfileBar = () => {
   const [editFirstname, setEditFirstname] = useState<boolean>(false);
@@ -16,8 +22,10 @@ const ProfileBar = () => {
   const [editPhone, setEditPhone] = useState<boolean>(false);
   const [editEmail, setEditEmail] = useState<boolean>(false);
   const [editRole, setEditRole] = useState<boolean>(false);
+  const [savingField, setSavingField] = useState<EditableField | null>(null);
+  const [saveError, setSaveError] = useState<string>("");
 
-  const { clearSession } = userSlice.actions;
+  const { clearSession, setUser } = userSlice.actions;
   const initialUser = useAppSelector((state) => state.userReducer.user);
   const dispatch = useAppDispatch();
 
@@ -56,6 +64,70 @@ const ProfileBar = () => {
     setUser1({ ...user, email: (event.target as HTMLInputElement).value });
   };
 
+  const saveField = async (field: EditableField) => {
+    const setters: Record<EditableField, (value: boolean) => void> = {
+      firstname: setEditFirstname,
+      lastname: setEditLastname,
+      phone: setEditPhone,
+      email: setEditEmail,
+    };
+
+    if (savingField) return;
+
+    setSaveError("");
+    setSavingField(field);
+
+    try {
+      const updatedUser = await updateCurrentPerson({
+        first_name: user.firstname.trim(),
+        last_name: user.lastname.trim(),
+        email: user.email.trim(),
+      });
+
+      // Объединяем ответ сервера с локальными полями, которые пока не
+      // поддерживаются основной схемой людей (телефон).
+      const mergedUser: IUser = {
+        ...user,
+        ...updatedUser,
+        phone: user.phone,
+      };
+
+      setUser1(mergedUser);
+      dispatch(setUser(mergedUser));
+      setters[field](false);
+    } catch (error) {
+      setSaveError(getPersonErrorMessage(error));
+    } finally {
+      setSavingField(null);
+    }
+  };
+
+  const toggleField = (field: EditableField) => {
+    const setters: Record<EditableField, (value: boolean) => void> = {
+      firstname: setEditFirstname,
+      lastname: setEditLastname,
+      phone: setEditPhone,
+      email: setEditEmail,
+    };
+    const values: Record<EditableField, boolean> = {
+      firstname: editFirstname,
+      lastname: editLastname,
+      phone: editPhone,
+      email: editEmail,
+    };
+
+    if (values[field]) {
+      void saveField(field);
+      return;
+    }
+
+    setEditFirstname(field === "firstname");
+    setEditLastname(field === "lastname");
+    setEditPhone(field === "phone");
+    setEditEmail(field === "email");
+    setters[field](true);
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     dispatch(clearSession());
@@ -65,18 +137,25 @@ const ProfileBar = () => {
     <div className={styles.profileBarContainer}>
       <h1>Добро пожаловать, {initialUser?.firstname}!</h1>
 
+      {saveError && (
+        <Alert severity="error" onClose={() => setSaveError("")}>
+          {saveError}
+        </Alert>
+      )}
+
       <div className={styles.profileInfoContainer}>
         <div>
           <p>Имя</p>
           <div>
             <input
-              disabled={!editFirstname}
+              disabled={!editFirstname || savingField !== null}
               value={user.firstname}
               onChange={handleFirstnameChange}
             />
             <IconButton
               size="small"
-              onClick={() => setEditFirstname(!editFirstname)}
+              disabled={savingField !== null}
+              onClick={() => toggleField("firstname")}
             >
               {editFirstname ? (
                 <CheckCircleOutlineOutlinedIcon />
@@ -91,13 +170,14 @@ const ProfileBar = () => {
           <p>Фамилия</p>
           <div>
             <input
-              disabled={!editLastname}
+              disabled={!editLastname || savingField !== null}
               value={user.lastname}
               onChange={handleLastnameChange}
             />
             <IconButton
               size="small"
-              onClick={() => setEditLastname(!editLastname)}
+              disabled={savingField !== null}
+              onClick={() => toggleField("lastname")}
             >
               {editLastname ? (
                 <CheckCircleOutlineOutlinedIcon />
@@ -112,12 +192,16 @@ const ProfileBar = () => {
           <p>Телефон</p>
           <div>
             <input
-              disabled={!editPhone}
+              disabled={!editPhone || savingField !== null}
               type="tel"
               value={user.phone}
               onChange={handlePhoneChange}
             />
-            <IconButton size="small" onClick={() => setEditPhone(!editPhone)}>
+            <IconButton
+              size="small"
+              disabled={savingField !== null}
+              onClick={() => toggleField("phone")}
+            >
               {editPhone ? (
                 <CheckCircleOutlineOutlinedIcon />
               ) : (
@@ -131,12 +215,16 @@ const ProfileBar = () => {
           <p>Адрес электронной почты</p>
           <div>
             <input
-              disabled={!editEmail}
+              disabled={!editEmail || savingField !== null}
               value={user.email}
               type="email"
               onChange={handleEmailChange}
             />
-            <IconButton size="small" onClick={() => setEditEmail(!editEmail)}>
+            <IconButton
+              size="small"
+              disabled={savingField !== null}
+              onClick={() => toggleField("email")}
+            >
               {editEmail ? (
                 <CheckCircleOutlineOutlinedIcon />
               ) : (
