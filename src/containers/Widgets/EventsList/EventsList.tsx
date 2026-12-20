@@ -3,12 +3,12 @@ import type { ChangeEvent } from "react";
 import { Grid, Pagination } from "@mui/material";
 
 import EventCard from "@/containers/Widgets/EventCard/EventCard.tsx";
-import type { IEvent } from "@/interfaces/eventInterface.ts";
+import type { EventCardData } from "@/interfaces/eventInterface.ts";
 
 import styles from "./EventList.module.scss";
 
 type EventsListProps = {
-  events: IEvent[];
+  events: EventCardData[];
 };
 
 const EventsList = ({ events }: EventsListProps) => {
