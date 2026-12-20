@@ -19,6 +19,14 @@ const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
 const toEventCardData = (event: EventResponse): EventCardData => {
   const date = event.event_date ? new Date(event.event_date) : null;
   const type = event.type;
+  const address = [
+    event.venue?.city,
+    event.venue?.street,
+    event.venue?.building,
+  ]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(", ");
 
   return {
     id: String(event.id),
@@ -32,8 +40,8 @@ const toEventCardData = (event: EventResponse): EventCardData => {
         ? dateFormatter.format(date)
         : "Уточняется",
     time: "Уточняется",
-    location: "Уточняется",
-    sections: [],
+    location: address || "Уточняется",
+    sections: event.sections ?? [],
   };
 };
 

@@ -74,9 +74,9 @@ const EventCard = ({ event, status }: EventCardProps) => {
           <Box className={styles.sections}>
             {visibleSections.map((section) => (
               <Chip
-                key={section}
-                label={section}
-                title={section}
+                key={section.id}
+                label={section.name}
+                title={section.name}
                 size="small"
                 className={styles.sectionChip}
               />
@@ -84,7 +84,7 @@ const EventCard = ({ event, status }: EventCardProps) => {
             {hiddenSections.length > 0 && (
               <Chip
                 label={`+${hiddenSections.length}`}
-                title={hiddenSections.join(", ")}
+                title={hiddenSections.map((section) => section.name).join(", ")}
                 aria-label={`Ещё секций: ${hiddenSections.length}`}
                 size="small"
                 variant="outlined"

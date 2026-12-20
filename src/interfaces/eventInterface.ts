@@ -21,7 +21,8 @@ export interface IEvent {
 
 export type EventCardData = Pick<
   IEvent,
-  "id" | "name" | "date" | "time" | "location" | "sections"
+  "id" | "name" | "date" | "time" | "location"
 > & {
   type: IEvent["type"] | null;
+  sections: { id: number; name: string }[];
 };
