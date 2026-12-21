@@ -11,7 +11,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build:prod
 
-FROM nginx:1.30-alpine AS runner
+FROM nginx:1.31-alpine AS runner
 # Backend the /api proxy forwards to. host.docker.internal = the Docker host,
 # i.e. a backend started locally with uv; use http://api:8000 or similar when
 # the backend runs in the same compose network.
